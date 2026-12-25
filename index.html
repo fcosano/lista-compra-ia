@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lista compra IA</title>
+  <meta name="theme-color" content="#007a3d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              merc: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#007a3d', 700: '#046c35' }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <style>
+    :root { --scale-factor: 1; }
+    html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+    body { padding-bottom: 5.5rem; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .scaled-sec { font-size: calc(0.875rem * var(--scale-factor)); }
+    .scaled-item { font-size: calc(0.9rem * var(--scale-factor)); }
+    .scaled-chk { width: calc(1.5rem * var(--scale-factor)); height: calc(1.5rem * var(--scale-factor)); min-width: calc(1.5rem * var(--scale-factor)); }
+    .line-total-col { display: none; }
+    @media (min-width: 640px) { .line-total-col { display: flex; } }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #bottom-nav { display: none !important; }
+      body { padding-bottom: 1.5rem; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+      .line-total-col { display: flex !important; }
+      .item-row { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+      .sec-header { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+    }
+  </style>
+  <script>
+    window.__lcErrors = [];
+    window.addEventListener('error', function (e) {
+      var msg = (e && e.message) ? e.message : 'Error desconocido';
+      var src = (e && e.filename) ? (' [' + e.filename.split('/').pop() + ']') : '';
+      var lineNo = (e && e.lineno) ? e.lineno : 0;
+      var colNo = (e && e.colno) ? e.colno : 0;
+      var line = lineNo ? (' (línea ' + lineNo + (colNo ? ', col ' + colNo : '') + ')') : '';
+      var box = document.getElementById('toast-container');
+      if (box) {
+        var el = document.createElement('div');
+        el.className = 'bg-rose-600 text-white px-4 py-2.5 rounded-2xl shadow-xl font-bold text-xs text-left pointer-events-auto max-w-full overflow-x-auto whitespace-pre-wrap';
+        el.textContent = 'JS Error' + src + ': ' + msg + line;
+        box.appendChild(el);
+        if (e && e.filename && lineNo && typeof fetch === 'function') {
+          fetch(e.filename).then(function (r) { return r.text(); }).then(function (txt) {
+            var lines = txt.split('\n');
+            var badLine = lines[lineNo - 1];
+            if (badLine !== undefined) {
+              el.textContent += '\n→ ' + badLine.trim();
+            }
+          }).catch(function () {});
+        }
+      }
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promesa rechazada';
+      var box = document.getElementById('toast-container');
+      if (box) {
+        var el = document.createElement('div');
+        el.className = 'bg-rose-600 text-white px-4 py-2.5 rounded-2xl shadow-xl font-bold text-xs text-center pointer-events-auto';
+        el.textContent = 'Async Error: ' + reason;
+        box.appendChild(el);
+      }
+    });
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+  <div id="toast-container" class="fixed top-4 inset-x-0 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4"></div>
+
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm" style="padding-top: env(safe-area-inset-top);">
+    <div class="max-w-4xl mx-auto px-2.5 sm:px-4 py-2 space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <div id="tour-step-selectors" class="flex items-center gap-2 min-w-0 flex-1 rounded-xl">
+          <img src="icon.png" alt="Lista compra IA" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%230b192c%22/%3E%3Cpath d=%22M14 18h6l4 20h20l4-14H22%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2226%22 cy=%2246%22 r=%223%22 fill=%22%2310b981%22/%3E%3Ccircle cx=%2242%22 cy=%2246%22 r=%223%22 fill=%22%2310b981%22/%3E%3Cpath d=%22M46 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z%22 fill=%22%23fbbf24%22/%3E%3C/svg%3E';" class="w-9 h-9 rounded-xl shadow-sm shrink-0 object-cover" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1 min-w-0">
+              <select id="supermarket-select" class="bg-transparent font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate max-w-[180px] sm:max-w-xs focus:outline-none cursor-pointer"></select>
+              <button id="btn-manage-supermarkets" type="button" title="Gestionar supermercados" class="w-7 h-7 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:text-merc-600 text-sm font-bold shrink-0">✎</button>
+            </div>
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide shrink-0">Lista:</span>
+              <select id="list-select" class="bg-transparent font-bold text-[11px] sm:text-xs text-merc-700 dark:text-emerald-400 truncate max-w-[180px] sm:max-w-xs focus:outline-none cursor-pointer"></select>
+              <button id="btn-manage-lists" type="button" title="Gestionar listas" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 hover:text-merc-600 hover:bg-merc-50 dark:hover:bg-slate-700 text-base font-bold shrink-0 transition active:scale-95">✎</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700">
+            <button id="btn-font-dec" type="button" class="px-3 py-1.5 min-w-[38px] rounded-lg font-extrabold text-sm text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-700 active:scale-95 transition">A-</button>
+            <button id="btn-font-inc" type="button" class="px-3 py-1.5 min-w-[38px] rounded-lg font-extrabold text-sm bg-merc-600 text-white hover:bg-merc-700 active:scale-95 transition shadow-sm">A+</button>
+          </div>
+          <button id="btn-theme" type="button" title="Modo oscuro / claro" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 active:scale-95 transition">
+            <svg id="icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="tour-step-totals" class="grid grid-cols-[1fr_1.15fr_1.5fr] sm:grid-cols-3 gap-1.5 sm:gap-2 rounded-xl">
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/90 px-2 py-1 border border-slate-200 dark:border-slate-700 min-w-0 flex flex-col justify-start gap-0.5">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 truncate leading-none">Previsto</div>
+          <div id="total-planned" class="font-extrabold text-xs sm:text-base text-slate-900 dark:text-white leading-tight whitespace-nowrap">0,00 €</div>
+        </div>
+        <div class="rounded-xl bg-merc-50 dark:bg-emerald-950/50 px-2 py-1 border border-merc-500/30 dark:border-emerald-700 min-w-0 flex flex-col justify-start gap-0.5">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-merc-700 dark:text-emerald-400 truncate leading-none">En carro</div>
+          <div class="flex items-baseline justify-between gap-1 leading-tight">
+            <span id="total-cart" class="font-extrabold text-xs sm:text-base text-merc-700 dark:text-emerald-300 leading-tight whitespace-nowrap">0,00 €</span>
+            <span id="count-cart" class="text-[9px] sm:text-[10px] font-bold text-merc-700/80 dark:text-emerald-400/90 leading-none">0/0</span>
+          </div>
+        </div>
+        <div id="timer-card" class="rounded-xl bg-amber-50 dark:bg-amber-950/40 px-2 py-1 border border-amber-200 dark:border-amber-800 flex items-start justify-between gap-1 min-w-0 transition-colors">
+          <div class="flex flex-col justify-start gap-0.5 min-w-0">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 truncate leading-none">Tiempo</div>
+            <div class="flex items-center gap-1 leading-tight">
+              <span id="timer-live-dot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <div id="timer-display" class="font-extrabold text-xs sm:text-base text-amber-900 dark:text-amber-200 leading-tight whitespace-nowrap">0 min</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0 pt-0.5">
+            <button id="btn-timer-toggle" type="button" title="Iniciar / Pausar" class="w-6 h-6 flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition shadow-sm">
+              <svg id="timer-icon-play" class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="timer-icon-pause" class="w-3 h-3 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button id="btn-timer-finish" type="button" title="Finalizar compra y guardar" class="w-6 h-6 flex items-center justify-center rounded-lg bg-merc-600 hover:bg-merc-700 text-white active:scale-95 transition shadow-sm">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-2.5 sm:px-4 pt-3">
+    <!-- VISTA 1: LISTA -->
+    <section id="view-shop" class="space-y-3">
+      <div class="flex items-center justify-between gap-1.5 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btn-toggle-collapse-all" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition whitespace-nowrap">Contraer</button>
+          <button id="btn-open-order-sections" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition whitespace-nowrap">Ordenar</button>
+        </div>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none shrink-0">
+          <input id="toggle-hide-checked" type="checkbox" class="sr-only peer" />
+          <div class="relative w-8 h-[18px] bg-slate-300 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-[14px] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-merc-600"></div>
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">Ocultar marcados</span>
+        </label>
+      </div>
+
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+        <input id="search-input" type="search" placeholder="Buscar producto en la lista..." class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-merc-500 shadow-sm" />
+        <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="store-links-bar" class="flex items-center gap-2"></div>
+        <button id="btn-config-stores" type="button" title="Configurar accesos a supermercados" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">⚙️</button>
+      </div>
+
+      <div id="sections-container" class="space-y-3"></div>
+    </section>
+
+    <!-- VISTA 2: TICKET -->
+    <section id="view-ticket" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">Comparador de Ticket</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Haz una foto o elige de la galería (OCR local gratis o Gemini IA) o pega el texto para detectar descuadres de unidades y %.</p>
+          </div>
+          <button id="btn-demo-ticket" type="button" class="shrink-0 self-start sm:self-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold text-[11px] transition">Ticket de ejemplo</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label for="ticket-camera-input" class="cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-merc-600 hover:bg-merc-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.99]">
+            <span>📷</span><span>Hacer foto</span>
+          </label>
+          <input id="ticket-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+
+          <label for="ticket-photo-input" class="cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.99]">
+            <span>🖼️</span><span>Galería / archivos</span>
+          </label>
+          <input id="ticket-photo-input" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <span id="ocr-status" class="block text-xs font-semibold text-merc-600 dark:text-emerald-400"></span>
+
+        <textarea id="ticket-textarea" rows="5" placeholder="Pega aquí las líneas del ticket (ej: 2 PIZZA KEBAB 2,90 5,80)" class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-merc-500"></textarea>
+
+        <div class="flex justify-end">
+          <button id="btn-compare-ticket" type="button" class="px-5 py-2.5 rounded-xl bg-merc-600 hover:bg-merc-700 text-white font-bold text-sm shadow-sm transition">Comparar con mi lista</button>
+        </div>
+      </div>
+
+      <!-- 9.1 AÑADIR TICKET MANUAL POR TOTAL -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">Añadir ticket manual por total</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Registra solo el importe total sin escanear para que cuente en las estadísticas del Historial.</p>
+        </div>
+        <form id="form-manual-ticket" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Supermercado</label>
+              <select id="manual-ticket-sup" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Importe total (€)</label>
+              <input id="manual-ticket-total" type="text" inputmode="decimal" required placeholder="0,00" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Fecha</label>
+              <input id="manual-ticket-date" type="date" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Hora</label>
+              <input id="manual-ticket-time" type="time" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">+ Guardar ticket en Historial</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="ticket-comparison-result" class="hidden space-y-3"></div>
+    </section>
+
+    <!-- VISTA 3: HISTORIAL -->
+    <section id="view-history" class="hidden space-y-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">Historial de Compras</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pulsa en cualquier ticket para ver el detalle, reutilizarlo o eliminarlo.</p>
+        </div>
+        <button id="btn-open-history-chart" type="button" title="Ver gráficas de gasto" class="shrink-0 w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center text-xl shadow-sm active:scale-95 transition">📊</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <button id="btn-hist-prev-month" type="button" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-extrabold text-slate-700 dark:text-slate-200 transition active:scale-95">◀</button>
+        <div id="history-month-label" class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white capitalize">Diciembre 2026</div>
+        <button id="btn-hist-next-month" type="button" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-extrabold text-slate-700 dark:text-slate-200 transition active:scale-95">▶</button>
+      </div>
+
+      <div id="history-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      <div id="history-list" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <button id="btn-fab-add" type="button" title="Añadir artículo" class="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-merc-600 hover:bg-merc-700 text-white shadow-xl flex items-center justify-center active:scale-95 transition border-2 border-white dark:border-slate-900">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+  </button>
+
+  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 h-16">
+      <button type="button" data-tab="shop" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-merc-600 dark:text-emerald-400 font-bold text-xs">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>Lista</span>
+      </button>
+      <button type="button" id="btn-nav-scan" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-xs hover:text-merc-600 dark:hover:text-emerald-400 transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg>
+        <span>Escáner</span>
+      </button>
+      <button type="button" data-tab="ticket" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-xs">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>Ticket</span>
+      </button>
+      <button type="button" data-tab="history" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-xs">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Historial</span>
+      </button>
+      <button type="button" id="btn-open-share" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-xs hover:text-merc-600 dark:hover:text-emerald-400 transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: AÑADIR ARTÍCULO -->
+  <div id="modal-add" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <form id="form-add-item" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Añadir artículo</h3>
+        <button type="button" data-close="modal-add" aria-label="Cerrar" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="add-name" type="text" required placeholder="Nombre (ej: Pan integral)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-merc-500" />
+        <button id="btn-scan-barcode" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold shrink-0">EAN</button>
+      </div>
+      <div id="scanner-box" class="hidden rounded-xl overflow-hidden bg-black p-2 relative">
+        <div id="qr-reader" class="w-full min-h-[240px] rounded-lg overflow-hidden bg-black"></div>
+        <button id="btn-stop-scan" type="button" class="mt-2 w-full py-2 rounded-lg bg-rose-600 text-white text-xs font-bold">Cerrar cámara</button>
+      </div>
+      <select id="add-section" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-500">Unidades</label>
+          <div class="mt-1 flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden">
+            <button id="add-qty-dec" type="button" class="px-3 py-2 font-extrabold text-base">−</button>
+            <input id="add-qty" type="number" min="1" step="1" value="1" required class="w-full py-2 text-center bg-transparent text-base font-bold focus:outline-none" />
+            <button id="add-qty-inc" type="button" class="px-3 py-2 font-extrabold text-base">+</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">Precio unit. (€)</label>
+          <input id="add-price" type="text" inputmode="decimal" value="0,00" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-bold" />
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-sm font-semibold cursor-pointer">
+        <input id="add-checked" type="checkbox" checked class="w-4 h-4 accent-merc-600 rounded" />
+        <span>Marcar automáticamente como "En carro"</span>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modal-add" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">Cerrar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-merc-600 text-white text-sm font-bold shadow">Añadir</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: EDITAR ARTÍCULO -->
+  <div id="modal-edit" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <form id="form-edit-item" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Editar artículo</h3>
+        <button type="button" data-close="modal-edit" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">✕</button>
+      </div>
+      <input id="edit-id" type="hidden" />
+      <input id="edit-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base" />
+      <select id="edit-section" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-500">Unidades</label>
+          <div class="mt-1 flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden">
+            <button id="edit-qty-dec" type="button" class="px-3 py-2 font-extrabold text-base">−</button>
+            <input id="edit-qty" type="number" min="1" step="1" value="1" required class="w-full py-2 text-center bg-transparent text-base font-bold focus:outline-none" />
+            <button id="edit-qty-inc" type="button" class="px-3 py-2 font-extrabold text-base">+</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500">Precio unit. (€)</label>
+          <input id="edit-price" type="text" inputmode="decimal" value="0,00" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-bold" />
+        </div>
+      </div>
+      <p id="edit-sup-hint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modal-edit" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-500">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-merc-600 text-white text-sm font-bold shadow">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: AJUSTES -->
+  <div id="modal-share" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between px-5 pt-5 pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900 z-10">
+        <h3 class="font-extrabold text-lg">Ajustes</h3>
+        <button type="button" data-close="modal-share" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-4" style="padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem));">
+        <button id="btn-share-whatsapp" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">Copiar pendientes para WhatsApp</button>
+
+        <div id="tour-profile-block" class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5 rounded-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Perfil, Familia y Preferencias:</label>
+            <button id="btn-open-config-help" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold hover:bg-indigo-100 transition shrink-0">
+              <span>❓</span><span>¿Para qué sirve esto?</span>
+            </button>
+          </div>
+          <input id="settings-email" type="email" placeholder="Tu email (opcional, se guarda cifrado)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <div class="flex gap-2">
+            <input id="settings-family-id" type="text" placeholder="ID Familia (ej: casa-garcia)" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <button id="btn-gen-family-id" type="button" title="Generar ID único aleatorio" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base font-bold">🎲</button>
+          </div>
+          <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input id="settings-ask-timer" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-merc-600 rounded shrink-0" />
+            <span>Preguntar por el cronómetro al marcar el primer artículo</span>
+          </label>
+          <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input id="settings-auto-sync" type="checkbox" class="mt-0.5 w-4 h-4 accent-merc-600 rounded shrink-0" />
+            <span>Sincronizar automáticamente en la nube al hacer cambios</span>
+          </label>
+          <button id="btn-save-profile" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition shadow-sm">Guardar perfil y preferencias</button>
+          <button id="btn-request-config" type="button" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span>✉️</span><span>Solicitar datos de configuración (BD y API Key)</span>
+          </button>
+        </div>
+
+        <details id="tour-config-block" class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/40 p-3 text-xs">
+          <summary class="font-extrabold cursor-pointer py-1 text-slate-700 dark:text-slate-200 select-none">⚙️ Configuración avanzada / Técnica</summary>
+          <div class="mt-3 space-y-4">
+            <div class="space-y-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+              <div class="font-bold text-slate-700 dark:text-slate-200">☁️ Sincronizar en la nube</div>
+              <input id="cloud-db-url" type="url" placeholder="URL de la base de datos en la nube" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input id="cloud-user-id" type="text" placeholder="ID Familia (ej: casa-garcia)" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-cloud-save" type="button" class="py-2 rounded-lg bg-merc-600 hover:bg-merc-700 text-white font-bold text-xs">Guardar en la nube</button>
+                <button id="btn-cloud-load" type="button" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">Cargar de la nube</button>
+              </div>
+              <div class="pt-2 space-y-1">
+                <label for="settings-admin-email" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Email de soporte / configuración</label>
+                <input id="settings-admin-email" type="email" placeholder="listacompraia@gmail.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              </div>
+            </div>
+
+            <div class="space-y-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+              <div class="font-bold text-slate-700 dark:text-slate-200">🤖 IA Gemini para fotos de ticket (API Key)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Si añades una API Key gratuita de Gemini, las fotos se leerán con IA de visión para mayor precisión.</p>
+              <input id="gemini-api-key" type="password" placeholder="Pega tu API Key de Gemini (opcional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <div id="gemini-key-status" class="text-[11px] font-bold"></div>
+            </div>
+
+            <div class="space-y-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">🔗 Enlace Mágico (configuración en 1 toque)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Genera un enlace con tu BD y API Key para que otra persona configure su app al instante sin copiar nada.</p>
+              <input id="magic-target-family" type="text" placeholder="ID Familia destino (opcional, si es otra familia)" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-copy-magic-link" type="button" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-sm transition">🔗 Copiar enlace mágico</button>
+                <button id="btn-wa-magic-link" type="button" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm transition">💬 Enviar enlace por WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Copia de seguridad local (Backup):</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-json" type="button" class="py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs">Backup</button>
+            <label class="cursor-pointer py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs text-center">
+              Recuperar Backup
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+          <div id="backup-email-prompt" class="hidden p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-sky-900 dark:text-sky-200 truncate">¿Enviar backup a <b id="backup-email-target"></b>?</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-backup-email-send" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold text-[11px]">Enviar</button>
+              <button id="btn-backup-email-close" type="button" class="px-2.5 py-1 rounded-lg text-slate-500 font-bold text-[11px]">No</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-open-price-base" type="button" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>🏷️</span><span>Base de precios</span>
+        </button>
+
+        <button id="btn-start-tour" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-sm">Empezar tour tutorial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ORDENAR SECCIONES -->
+  <div id="modal-order-sections" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Ordenar secciones</h3>
+        <button type="button" data-close="modal-order-sections" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Elige la posición de cada pasillo en un toque o aplica el orden óptimo para la cadena de frío.</p>
+      <button id="btn-apply-cold-chain" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">❄️ Aplicar orden óptimo (cadena de frío)</button>
+      <div id="order-sections-container" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      <div class="flex justify-end pt-1">
+        <button type="button" data-close="modal-order-sections" class="px-5 py-2.5 rounded-xl bg-merc-600 text-white text-sm font-bold shadow">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIONAR SUPERMERCADOS -->
+  <div id="modal-supermarkets" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Gestionar supermercados</h3>
+        <button type="button" data-close="modal-supermarkets" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div id="supermarkets-manager-container" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      <form id="form-create-supermarket" class="flex gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <input id="new-supermarket-name" type="text" placeholder="Nuevo súper (ej: Lidl)" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-sm font-bold">Crear</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIONAR LISTAS -->
+  <div id="modal-lists" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Gestionar listas</h3>
+        <button type="button" data-close="modal-lists" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div id="lists-manager-container" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      <form id="form-create-list" class="flex gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <input id="new-list-name" type="text" placeholder="Nueva lista (ej: Barbacoa)" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-sm font-bold">Crear</button>
+      </form>
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Pegar lista desde texto (WhatsApp / Notas):</label>
+        <textarea id="import-text-area" rows="4" placeholder="Ej:&#10;- 2 Leche desnatada&#10;- Pan integral&#10;- Tomates x3" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-merc-500"></textarea>
+        <button id="btn-import-text-list" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">Añadir artículos a la lista activa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WEBS DE SUPERMERCADOS -->
+  <div id="modal-store-links" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <form id="form-store-links" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Accesos a supermercados</h3>
+        <button type="button" data-close="modal-store-links" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Personaliza el nombre y la URL de los 3 botones de acceso rápido.</p>
+      <div id="store-links-editor" class="space-y-2.5"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modal-store-links" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-xs font-bold shadow">Guardar accesos</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: CÓDIGO POSTAL -->
+  <div id="modal-cp" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <form id="form-cp" class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+      <h3 class="font-extrabold text-lg">Tu código postal</h3>
+      <input id="modal-cp-input" type="text" placeholder="Ej: 14001" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close="modal-cp" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500">Omitir</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-xs font-bold">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: BASE DE PRECIOS -->
+  <div id="modal-price-base" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="relative w-full max-w-2xl h-[92vh] sm:h-[85vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2"><span>🏷️</span> Base de precios</h2>
+        <button type="button" onclick="closePriceBaseModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div class="px-4 py-3 bg-indigo-50 dark:bg-slate-800/80 border-b border-indigo-100 dark:border-slate-700 shrink-0 space-y-2.5">
+        <div>
+          <label for="price-base-store-select" class="block text-[10px] font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">Supermercado</label>
+          <select id="price-base-store-select" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-base sm:text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+          <input id="price-base-search" type="search" placeholder="Buscar artículo en la base de precios..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-indigo-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+      <div id="price-base-list" class="flex-1 overflow-y-auto px-4 py-3 pb-24 space-y-4"></div>
+      <button id="btn-pb-fab-add" type="button" title="Añadir artículo a la base de precios" class="absolute bottom-20 right-4 z-10 w-14 h-14 rounded-full bg-sky-600 hover:bg-sky-700 text-white shadow-xl flex items-center justify-center active:scale-95 transition border-2 border-white dark:border-slate-900">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      </button>
+      <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-3 shrink-0">
+        <button type="button" onclick="closePriceBaseModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Cancelar</button>
+        <button type="button" onclick="savePriceBaseChanges()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AÑADIR ARTÍCULO EN BASE DE PRECIOS -->
+  <div id="modal-pb-add" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <form id="form-pb-add" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-sky-700 dark:text-sky-400">Añadir a base de precios</h3>
+        <button type="button" data-close="modal-pb-add" aria-label="Cerrar" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">✕</button>
+      </div>
+      <input id="pb-add-name" type="text" required placeholder="Nombre (ej: Atún claro)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      <select id="pb-add-section" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+      <div>
+        <label class="text-xs font-bold text-slate-500">Precio unit. (€)</label>
+        <input id="pb-add-price" type="text" inputmode="decimal" value="0,00" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-bold" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modal-pb-add" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">Cerrar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow">Añadir</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: GRÁFICAS -->
+  <div id="modal-history-chart" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span>📊</span> Gráfica de gastos</h3>
+        <button type="button" data-close="modal-history-chart" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+          <button id="chart-mode-weeks" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Semanas</button>
+          <button id="chart-mode-months" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">Meses</button>
+        </div>
+        <div id="chart-period-nav" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+          <button id="chart-prev-month" type="button" title="Mes anterior con datos" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 font-extrabold text-xs text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-30 disabled:cursor-not-allowed">◀</button>
+          <span id="chart-period-label" class="px-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-100 capitalize whitespace-nowrap"></span>
+          <button id="chart-next-month" type="button" title="Mes siguiente con datos" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 font-extrabold text-xs text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-30 disabled:cursor-not-allowed">▶</button>
+        </div>
+        <button id="chart-toggle-prev-year" type="button" class="hidden px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-xs font-bold transition">Comparar año anterior</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs font-bold shrink-0">
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input id="chart-chk-planned" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded" />
+          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-sky-500"></span><span>Previsto</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input id="chart-chk-real" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-600"></span><span>Real</span>
+        </label>
+        <span id="chart-legend-prev" class="hidden flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-500"></span><span>Año anterior</span>
+        </span>
+      </div>
+      <div id="history-chart-container" class="flex-1 overflow-x-auto overflow-y-auto min-h-[140px] flex items-end pt-3 pb-2 border-t border-slate-100 dark:border-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DE TICKET -->
+  <div id="modal-history-detail" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+        <div id="hd-header"></div>
+        <button type="button" data-close="modal-history-detail" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div id="hd-body" class="p-4 overflow-y-auto flex-1"></div>
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60">
+        <div id="hd-total" class="font-extrabold text-lg text-merc-700 dark:text-emerald-400"></div>
+        <div class="flex items-center gap-2">
+          <button id="btn-hd-delete" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">Eliminar ticket</button>
+          <button id="btn-hd-reuse" type="button" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-xs sm:text-sm font-bold shadow">Usar como lista próxima compra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BIENVENIDA -->
+  <div id="modal-welcome" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center gap-3">
+        <img src="icon.png" alt="Lista compra IA" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%230b192c%22/%3E%3Cpath d=%22M14 18h6l4 20h20l4-14H22%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2226%22 cy=%2246%22 r=%223%22 fill=%22%2310b981%22/%3E%3Ccircle cx=%2242%22 cy=%2246%22 r=%223%22 fill=%22%2310b981%22/%3E%3Cpath d=%22M46 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z%22 fill=%22%23fbbf24%22/%3E%3C/svg%3E';" class="w-12 h-12 rounded-2xl shadow-sm shrink-0 object-cover" />
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">¡Bienvenido a Lista compra IA!</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Configura tu primera visita en 1 toque.</p>
+        </div>
+      </div>
+      <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 cursor-pointer">
+        <input id="welcome-load-example" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-merc-600 rounded shrink-0" />
+        <div class="text-xs">
+          <div class="font-extrabold text-slate-900 dark:text-white">Descargar «Lista de compra de casa»</div>
+          <p class="text-slate-500 dark:text-slate-400 mt-0.5">Incluye 25 productos de ejemplo para probar la app y el comparador de ticket al instante.</p>
+        </div>
+      </label>
+      <div class="space-y-2">
+        <button id="btn-welcome-tour" type="button" class="w-full py-2.5 rounded-xl bg-merc-600 hover:bg-merc-700 text-white font-bold text-sm shadow transition">Sí, empezar tour tutorial</button>
+        <button id="btn-welcome-skip" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition">Ahora no, ir directamente a la app</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AYUDA DE CONFIGURACIÓN -->
+  <div id="modal-config-help" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span>❓</span> ¿Para qué sirve esto?</h3>
+        <button type="button" data-close="modal-config-help" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <span class="text-lg shrink-0">🔒</span>
+          <div>
+            <div class="font-extrabold text-slate-900 dark:text-white">1. Tu email (cifrado)</div>
+            <p class="mt-0.5">Se guarda encriptado en la base de datos y solo se usa para soporte técnico, avisos de mejoras o recuperación.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <span class="text-lg shrink-0">☁️</span>
+          <div>
+            <div class="font-extrabold text-slate-900 dark:text-white">2. Base de datos (Nube)</div>
+            <p class="mt-0.5">Permite compartir la misma lista de la compra y los precios con toda tu familia en tiempo real.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <span class="text-lg shrink-0">🤖</span>
+          <div>
+            <div class="font-extrabold text-slate-900 dark:text-white">3. API Key (IA Gemini)</div>
+            <p class="mt-0.5">Permite que la app lea automáticamente las fotos de tus tickets con mucha mayor precisión.</p>
+          </div>
+        </div>
+      </div>
+      <button type="button" data-close="modal-config-help" class="w-full py-2.5 rounded-xl bg-merc-600 hover:bg-merc-700 text-white font-bold text-sm shadow transition">¡Entendido!</button>
+    </div>
+  </div>
+
+  <!-- TOUR TUTORIAL -->
+  <div id="tour-overlay" class="fixed inset-0 z-[90] hidden pointer-events-auto">
+    <div id="tour-spotlight" class="fixed z-[91] rounded-2xl ring-4 ring-emerald-400 shadow-[0_0_0_9999px_rgba(15,23,42,0.58)] pointer-events-none transition-all duration-300"></div>
+    <div id="tour-tooltip" class="fixed z-[92] w-[92%] max-w-sm left-1/2 -translate-x-1/2 bottom-6 bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-2xl border border-emerald-500/40 space-y-3 transition-all duration-300">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="tour-step-badge" class="inline-block px-2 py-0.5 rounded-full bg-merc-50 dark:bg-emerald-950/60 text-merc-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase tracking-wide">Paso 1 de 10</div>
+          <h4 id="tour-title" class="font-extrabold text-base text-slate-900 dark:text-white mt-1"></h4>
+        </div>
+        <button id="btn-tour-close" type="button" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-sm">✕</button>
+      </div>
+      <p id="tour-desc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-tour-prev" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs disabled:opacity-35">Anterior</button>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-tour-skip" type="button" class="px-3 py-2 rounded-xl text-slate-500 font-bold text-xs">Saltar</button>
+          <button id="btn-tour-next" type="button" class="px-4 py-2 rounded-xl bg-merc-600 text-white font-bold text-xs shadow">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lista_compra_inteligente_beta1_v3';
+    const MAGIC_COOKIE_NAME = 'lc_magic_handoff';
+    const DEFAULT_SECTIONS = [
+      '1. Frutería y verdura', '2. Carnicería', '3. Charcutería y embutidos',
+      '4. Lácteos, quesos y huevos', '5. Refrigerados y platos preparados', '6. Congelados',
+      '7. Despensa, salsas y especias', '8. Bebidas', '9. Droguería, limpieza y hogar'
+    ];
+    const DEFAULT_SUPERMARKETS = [
+      { id: 'sup-manolete', name: 'Mercadona Av. Manolete', order: [...DEFAULT_SECTIONS] },
+      { id: 'sup-carrefour', name: 'Carrefour / Otro', order: [
+        '9. Droguería, limpieza y hogar', '8. Bebidas', '7. Despensa, salsas y especias',
+        '1. Frutería y verdura', '2. Carnicería', '3. Charcutería y embutidos',
+        '4. Lácteos, quesos y huevos', '5. Refrigerados y platos preparados', '6. Congelados'
+      ]}
+    ];
+    const MONTH_NAMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+    function setMagicHandoffCookie(payloadObj) {
+      try {
+        const raw = encodeURIComponent(JSON.stringify(payloadObj));
+        if (raw.length > 3600) return false;
+        const secureFlag = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `${MAGIC_COOKIE_NAME}=${raw}; Max-Age=600; Path=/; SameSite=Lax${secureFlag}`;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function readMagicHandoffCookie() {
+      try {
+        const match = document.cookie
+          .split('; ')
+          .find((row) => row.startsWith(MAGIC_COOKIE_NAME + '='));
+        if (!match) return null;
+        return JSON.parse(decodeURIComponent(match.slice(MAGIC_COOKIE_NAME.length + 1)));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function clearMagicHandoffCookie() {
+      try {
+        const secureFlag = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `${MAGIC_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax${secureFlag}`;
+      } catch (_) {}
+    }
+
+    function buildInitialItems() {
+      let id = 1;
+      const it = (name, section, qty, price) => ({ id: 'p-' + (id++), name, section, qty, price, prices: { 'sup-manolete': price }, checked: false });
+      return [
+        it('Cebolla tubo','1. Frutería y verdura',1,1.40), it('Calabacín verde','1. Frutería y verdura',1,1.05),
+        it('Coliflor','1. Frutería y verdura',1,1.69), it('Brócoli','1. Frutería y verdura',1,1.20),
+        it('Judía plana 350g','1. Frutería y verdura',2,1.70), it('Palitos zanahoria','1. Frutería y verdura',1,2.25),
+        it('Champiñón blan','1. Frutería y verdura',1,1.75), it('Guacamole 200g','1. Frutería y verdura',1,1.80),
+        it('Preparado medallones','2. Carnicería',3,2.86), it('Jamón serrano sobre','3. Charcutería y embutidos',1,3.95),
+        it('Jamón cocido P2','3. Charcutería y embutidos',1,3.35), it('Paté Oporto','3. Charcutería y embutidos',3,1.80),
+        it('Leche desn P6','4. Lácteos, quesos y huevos',1,4.86), it('Leche desn s/lact','4. Lácteos, quesos y huevos',1,5.46),
+        it('12 Huevos super gran','4. Lácteos, quesos y huevos',1,4.30), it('Pizza BBQ m.fina','5. Refrigerados y platos preparados',1,2.50),
+        it('Pizza kebab','5. Refrigerados y platos preparados',2,2.90), it('Masa empanad. refrig','5. Refrigerados y platos preparados',2,1.25),
+        it('Hielo cubitos','6. Congelados',1,1.15), it('Piña en su jugo P3','7. Despensa, salsas y especias',3,2.10),
+        it('Nescafé natural','7. Despensa, salsas y especias',2,6.95), it('Isotónica limón','8. Bebidas',4,1.05),
+        it('Higiénico doble roll','9. Droguería, limpieza y hogar',1,4.70), it('Papel húmedo WC','9. Droguería, limpieza y hogar',2,1.55),
+        it('Bolsa plástico','9. Droguería, limpieza y hogar',2,0.15)
+      ];
+    }
+
+    function createInitialState() {
+      const items = buildInitialItems();
+      return {
+        fontScale: 1.0, darkMode: false, hideChecked: false, activeFilter: 'ALL',
+        activeSupermarketId: 'sup-manolete', supermarkets: DEFAULT_SUPERMARKETS,
+        activeListId: 'list-casa', lists: [{ id: 'list-casa', name: 'Casa', items }],
+        collapsedSections: {},
+        history: [{
+          id: 't-20261219', date: '19/12/2026 11:18', supermarket: 'Mercadona Av. Manolete',
+          duration: '38 min', itemCount: items.length,
+          total: items.reduce((a,i)=>a+i.qty*i.price,0),
+          planned: items.reduce((a,i)=>a+i.qty*i.price,0),
+          lines: items.map(i => ({ name: i.name, section: i.section, qty: i.qty, price: i.price }))
+        }],
+        timerSeconds: 0, timerRunning: false, postalCode: '14001',
+        userEmail: '', adminEmail: 'listacompraia@gmail.com', familyId: '', askTimerOnFirstCheck: true, autoSync: false,
+        storeLinks: [
+          { name: 'Mercadona', url: 'https://www.mercadona.es', icon: '🛒' },
+          { name: 'Lidl', url: 'https://www.lidl.es', icon: '🟡' },
+          { name: 'Carrefour', url: 'https://www.carrefour.es', icon: '🔵' }
+        ],
+        catalog: {}, geminiApiKey: '', cloudDbUrl: '', cloudUserId: '',
+        createdAt: null, updatedAt: null
+      };
+    }
+
+    let state = createInitialState();
+    let timerInterval = null, syncTimeout = null, html5QrCode = null;
+    let selectedHistoryTicketId = null, lastTicketParsed = [], lastTicketOverlaps = 0;
+    let onlyMismatchesFilter = false, searchQuery = '', priceBaseDraft = {}, priceBaseSearch = '';
+    const _now = new Date();
+    let histSelectedYear = _now.getFullYear(), histSelectedMonth = _now.getMonth();
+    let chartMode = 'weeks', chartComparePrevYear = false;
+
+    const fmtEur = n => (Number(n)||0).toFixed(2).replace('.',',') + ' €';
+    const normalize = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+    const getItemPrice = (item, supId = state.activeSupermarketId) => (item?.prices && typeof item.prices[supId] === 'number') ? item.prices[supId] : (Number(item?.price)||0);
+    const getActiveList = () => state.lists.find(l => l.id === state.activeListId) || state.lists[0];
+    const getActiveSupermarket = () => state.supermarkets.find(s => s.id === state.activeSupermarketId) || state.supermarkets[0];
+    const openModal = id => { const m = document.getElementById(id); if (!m) return; m.classList.remove('hidden'); m.classList.add('flex'); };
+    const closeModal = id => { const m = document.getElementById(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); };
+
+    function parseTicketDate(dateStr) {
+      if (!dateStr) return null;
+      const m = String(dateStr).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+      const d = new Date(dateStr);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function showToast(msg, type='success') {
+      const c = document.getElementById('toast-container'); if (!c) return;
+      const el = document.createElement('div');
+      el.className = `${type==='error'?'bg-rose-600':type==='info'?'bg-slate-800':'bg-merc-600'} text-white px-4 py-2.5 rounded-2xl shadow-xl font-bold text-sm text-center pointer-events-auto transition-all duration-300`;
+      el.textContent = msg; c.appendChild(el);
+      setTimeout(() => { el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 2400);
+    }
+
+    function stampCloudDates() {
+      const nowIso = new Date().toISOString();
+      if (!state.createdAt) state.createdAt = nowIso;
+      state.updatedAt = nowIso;
+    }
+
+    async function deriveEmailCryptoKey(familySecret) {
+      const enc = new TextEncoder();
+      const base = (familySecret || 'lista-compra-ia-default').trim().toLowerCase();
+      const hash = await crypto.subtle.digest('SHA-256', enc.encode('lc_email_v1::' + base));
+      return crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }
+    const bytesToB64 = bytes => btoa(String.fromCharCode(...bytes));
+    const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+    async function encryptEmail(plainEmail, familySecret) {
+      const email = String(plainEmail || '').trim();
+      if (!email || email.startsWith('enc:')) return email;
+      if (!window.crypto?.subtle) return email;
+      try {
+        const key = await deriveEmailCryptoKey(familySecret);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(email));
+        return `enc:${bytesToB64(iv)}:${bytesToB64(new Uint8Array(cipher))}`;
+      } catch (_) {
+        return email;
+      }
+    }
+
+    async function decryptEmail(value, familySecret) {
+      const raw = String(value || '').trim();
+      if (!raw || !raw.startsWith('enc:')) return raw;
+      if (!window.crypto?.subtle) return raw;
+      try {
+        const parts = raw.split(':');
+        if (parts.length !== 3) return raw;
+        const iv = b64ToBytes(parts[1]);
+        const data = b64ToBytes(parts[2]);
+        const key = await deriveEmailCryptoKey(familySecret);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+        return new TextDecoder().decode(plain);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function buildCloudPayload(familySecret) {
+      const clone = JSON.parse(JSON.stringify(sanitizeForCloud(state)));
+      if (clone.userEmail) {
+        clone.userEmail = await encryptEmail(clone.userEmail, familySecret);
+      }
+      if (clone.geminiApiKey) {
+        clone.geminiApiKey = await encryptEmail(clone.geminiApiKey, familySecret);
+      }
+      return clone;
+    }
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(_){} scheduleAutoSync(); }
+    function sanitizeForCloud(o) {
+      if (!o || typeof o !== 'object') return o;
+      if (Array.isArray(o)) return o.map(sanitizeForCloud);
+      const out = {};
+      for (const [k,v] of Object.entries(o)) out[k.replace(/[.$#\[\]/]/g,'_')] = sanitizeForCloud(v);
+      return out;
+    }
+    function scheduleAutoSync() {
+      if (!state.autoSync || !state.cloudDbUrl || !(state.familyId||state.cloudUserId)) return;
+      clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(async () => {
+        const url = state.cloudDbUrl.trim().replace(/\/+$/,'');
+        const user = (state.familyId||state.cloudUserId).trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
+        if (!url||!user) return;
+        stampCloudDates();
+        try {
+          const payload = await buildCloudPayload(user);
+          await fetch(`${url}/families/${user}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        } catch(_){}
+      }, 1500);
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p?.lists?.length && p?.supermarkets?.length) {
+          state = { ...state, ...p };
+          if (!state.adminEmail) state.adminEmail = 'listacompraia@gmail.com';
+          if (!state.lists.some(l=>l.id===state.activeListId)) state.activeListId = state.lists[0].id;
+          if (!state.supermarkets.some(s=>s.id===state.activeSupermarketId)) state.activeSupermarketId = state.supermarkets[0].id;
+        }
+      } catch(_){}
+    }
+    function applyScaleAndTheme() {
+      state.fontScale = Math.min(1.5, Math.max(0.85, Math.round(state.fontScale*100)/100));
+      document.documentElement.style.setProperty('--scale-factor', String(state.fontScale));
+      document.documentElement.classList.toggle('dark', !!state.darkMode);
+      document.getElementById('icon-moon')?.classList.toggle('hidden', !!state.darkMode);
+      document.getElementById('icon-sun')?.classList.toggle('hidden', !state.darkMode);
+    }
+    function updateTimerUI() {
+      const mins = Math.floor((state.timerSeconds||0)/60);
+      const d = document.getElementById('timer-display'); if (d) d.textContent = `${mins} min`;
+      document.getElementById('timer-icon-play')?.classList.toggle('hidden', !!state.timerRunning);
+      document.getElementById('timer-icon-pause')?.classList.toggle('hidden', !state.timerRunning);
+      document.getElementById('timer-live-dot')?.classList.toggle('hidden', !state.timerRunning);
+    }
+    function toggleTimer() {
+      if (state.timerRunning) { state.timerRunning=false; clearInterval(timerInterval); timerInterval=null; }
+      else { state.timerRunning=true; clearInterval(timerInterval); timerInterval=setInterval(()=>{ state.timerSeconds=(state.timerSeconds||0)+1; updateTimerUI(); },1000); }
+      saveState(); updateTimerUI();
+    }
+    function finishPurchase() {
+      const list = getActiveList(), checked = list.items.filter(i=>i.checked);
+      if (!checked.length) return showToast('Marca al menos un artículo en carro','info');
+      state.timerRunning=false; clearInterval(timerInterval); timerInterval=null;
+      const mins = Math.max(1, Math.round((state.timerSeconds||0)/60));
+      const total = checked.reduce((a,i)=>a+i.qty*getItemPrice(i),0);
+      const now = new Date();
+      state.history.unshift({
+        id:'t-'+Date.now(), date: now.toLocaleDateString('es-ES')+' '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),
+        supermarket: getActiveSupermarket().name, duration: `${mins} min`, itemCount: checked.length,
+        total, planned: total, lines: checked.map(i=>({name:i.name,section:i.section,qty:i.qty,price:getItemPrice(i)}))
+      });
+      state.timerSeconds=0; saveState(); updateTimerUI(); renderHistory();
+      showToast(`Compra guardada en Historial (${fmtEur(total)})`);
+    }
+
+    function detectSectionStrict(name) {
+      const n = normalize(name);
+      if (/cebolla|tomate|patata|lechuga|calabacin|coliflor|brocoli|zanahoria|champinon|aguacate|guacamole|fruta|platano|manzana|naranja|limon|ajo|pimiento|judia|pepino|verdura/.test(n)) return '1. Frutería y verdura';
+      if (/solomillo|pollo|ternera|cerdo|carne|picada|pechuga|filete|hamburguesa|medallon|lomo|chuleton|alitas/.test(n)) return '2. Carnicería';
+      if (/jamon|pate|chorizo|salchichon|fuet|queso|mortadela|pavo|embutido|salami|bacon/.test(n)) return '3. Charcutería y embutidos';
+      if (/leche|huevo|yogur|mantequilla|nata|kefir|queso fresco/.test(n)) return '4. Lácteos, quesos y huevos';
+      if (/oblea|empanad|pizza|masa|hojaldre|tortilla|gazpacho|humus|preparado/.test(n)) return '5. Refrigerados y platos preparados';
+      if (/congelad|hielo|helado|croqueta|guisante/.test(n)) return '6. Congelados';
+      if (/agua|refresco|cola|coca|pepsi|fanta|sprite|aquarius|nestea|casera|gaseosa|cerveza|vino|zumo|isotonica|bebida|tonica|energy|red bull|monster/.test(n)) return '8. Bebidas';
+      if (/papel|higienico|lejia|detergente|suavizante|fregasuelos|jabon|bolsa|servilleta|limpieza|wc/.test(n)) return '9. Droguería, limpieza y hogar';
+      if (/arroz|pasta|macarron|espagueti|aceite|vinagre|sal|azucar|harina|cafe|nescafe|colacao|galleta|cereal|mostaza|ketchup|mayonesa|salsa|especia|atun|conserva|legumbre|lenteja|garbanzo|pina|pan/.test(n)) return '7. Despensa, salsas y especias';
+      return '';
+    }
+    const guessSection = name => detectSectionStrict(name) || '7. Despensa, salsas y especias';
+
+    function renderSelectors() {
+      const supOpts = state.supermarkets.map(s=>`<option value="${s.id}" ${s.id===state.activeSupermarketId?'selected':''}>${s.name}</option>`).join('');
+      const supSel = document.getElementById('supermarket-select'); if (supSel) supSel.innerHTML = supOpts;
+      const manSup = document.getElementById('manual-ticket-sup'); if (manSup) manSup.innerHTML = supOpts;
+      const listSel = document.getElementById('list-select');
+      if (listSel) listSel.innerHTML = state.lists.map(l=>`<option value="${l.id}" ${l.id===state.activeListId?'selected':''}>${l.name}</option>`).join('');
+      const sup = getActiveSupermarket();
+      const secOpts = sup.order.map(sec=>`<option value="${sec}">${sec.replace(/^\d+\.\s*/,'')}</option>`).join('');
+      const addSec = document.getElementById('add-section');
+      if (addSec) { const prev=addSec.value; addSec.innerHTML=`<option value="">Elegir sección (auto)...</option>`+secOpts; if (prev&&sup.order.includes(prev)) addSec.value=prev; }
+      const editSec = document.getElementById('edit-section'); if (editSec) editSec.innerHTML = secOpts;
+    }
+
+    function renderTotals() {
+      const list = getActiveList();
+      const planned = list.items.reduce((a,i)=>a+i.qty*getItemPrice(i),0);
+      const checked = list.items.filter(i=>i.checked);
+      const inCart = checked.reduce((a,i)=>a+i.qty*getItemPrice(i),0);
+      const ep = document.getElementById('total-planned'); if (ep) ep.textContent = fmtEur(planned);
+      const ec = document.getElementById('total-cart'); if (ec) ec.textContent = fmtEur(inCart);
+      const en = document.getElementById('count-cart'); if (en) en.textContent = `${checked.length}/${list.items.length}`;
+    }
+
+    function renderStoreLinks() {
+      const bar = document.getElementById('store-links-bar'); if (!bar) return;
+      bar.innerHTML = (state.storeLinks||[]).map(s=>`<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-merc-500 transition"><span>${s.icon||'🛒'}</span><span>${s.name}</span></a>`).join('');
+    }
+
+    function renderPills() {
+      const box = document.getElementById('section-pills'); if (!box) return;
+      const list = getActiveList(), sup = getActiveSupermarket();
+      const pills = [{key:'ALL',label:'Todas',count:list.items.length}, ...sup.order.map(sec=>({key:sec,label:sec.replace(/^\d+\.\s*/,''),count:list.items.filter(i=>i.section===sec).length})).filter(p=>p.count>0)];
+      box.innerHTML = pills.map(p=>{
+        const a = state.activeFilter===p.key;
+        return `<button type="button" data-filter="${p.key}" class="shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition ${a?'bg-merc-600 text-white shadow-sm':'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}"><span>${p.label}</span><span class="px-1.5 rounded-full text-[10px] ${a?'bg-white/20 text-white':'bg-white dark:bg-slate-900 text-slate-500'}">${p.count}</span></button>`;
+      }).join('');
+      box.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{ state.activeFilter=btn.dataset.filter; saveState(); renderPills(); renderSections(); }));
+    }
+
+    function renderSections() {
+      const box = document.getElementById('sections-container'); if (!box) return;
+      const list = getActiveList(), sup = getActiveSupermarket(), q = normalize(searchQuery);
+      const hc = document.getElementById('toggle-hide-checked'); if (hc) hc.checked = !!state.hideChecked;
+      const cb = document.getElementById('btn-toggle-collapse-all'); if (cb) cb.textContent = sup.order.every(s=>state.collapsedSections[s])?'Expandir':'Contraer';
+
+      let html = '';
+      sup.order.forEach((sec, secIdx) => {
+        if (state.activeFilter!=='ALL' && state.activeFilter!==sec) return;
+        let items = list.items.filter(i=>i.section===sec); if (!items.length) return;
+        const doneCount = items.filter(i=>i.checked).length;
+        if (state.hideChecked) items = items.filter(i=>!i.checked);
+        if (q) items = items.filter(i=>normalize(i.name).includes(q));
+        if (!items.length) return;
+        items.sort((a,b)=>a.name.localeCompare(b.name,'es'));
+        const collapsed = !!state.collapsedSections[sec] && !q;
+        html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="sec-header flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none" data-toggle-sec="${sec}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="scaled-sec font-extrabold truncate">${sec.replace(/^\d+\.\s*/,'')}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${doneCount}/${list.items.filter(i=>i.section===sec).length}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-move-sec="${secIdx}" data-dir="-1" ${secIdx===0?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30 text-[10px]">▲</button>
+              <button type="button" data-move-sec="${secIdx}" data-dir="1" ${secIdx===sup.order.length-1?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30 text-[10px]">▼</button>
+            </div>
+          </div>
+          <div class="${collapsed?'hidden':'divide-y divide-slate-100 dark:divide-slate-800'}">
+            ${items.map(item=>`
+              <div class="item-row flex items-center justify-between gap-2 px-3 py-2.5 ${item.checked?'opacity-55':''}">
+                <button type="button" data-chk="${item.id}" class="scaled-chk shrink-0 rounded-full border-2 flex items-center justify-center ${item.checked?'bg-merc-600 border-merc-600 text-white':'border-slate-300 dark:border-slate-600'}">
+                  ${item.checked?'<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>':''}
+                </button>
+                <button type="button" data-edit="${item.id}" class="flex-1 min-w-0 text-left">
+                  <div class="scaled-item font-bold truncate ${item.checked?'line-through text-slate-400':''}">${item.name}</div>
+                </button>
+                <div class="line-total-col items-center gap-1 shrink-0">
+                  <input type="text" inputmode="decimal" data-price-edit="${item.id}" value="${getItemPrice(item).toFixed(2).replace('.',',')}" class="w-16 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-right text-xs font-bold" />
+                  <span class="text-xs font-bold text-slate-500">€</span>
+                </div>
+                <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
+                  <button type="button" data-qty="${item.id}" data-delta="-1" class="px-2 py-1 font-extrabold text-sm">−</button>
+                  <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+                  <button type="button" data-qty="${item.id}" data-delta="1" class="px-2 py-1 font-extrabold text-sm">+</button>
+                </div>
+                <button type="button" data-del="${item.id}" class="p-1 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0">×</button>
+              </div>`).join('')}
+          </div></div>`;
+      });
+      box.innerHTML = html || `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">No hay productos que mostrar.</div>`;
+
+      box.querySelectorAll('[data-toggle-sec]').forEach(el=>el.addEventListener('click',e=>{ if(e.target.closest('[data-move-sec]')) return; state.collapsedSections[el.dataset.toggleSec]=!state.collapsedSections[el.dataset.toggleSec]; saveState(); renderSections(); }));
+      box.querySelectorAll('[data-move-sec]').forEach(btn=>btn.addEventListener('click',e=>{ e.stopPropagation(); const i=+btn.dataset.moveSec, t=i+ +btn.dataset.dir; if(t<0||t>=sup.order.length)return; const [m]=sup.order.splice(i,1); sup.order.splice(t,0,m); saveState(); renderPills(); renderSections(); }));
+      box.querySelectorAll('[data-chk]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.chk); if(!it)return; const was=list.items.filter(i=>i.checked).length; it.checked=!it.checked; if(it.checked&&was===0&&!state.timerRunning&&state.askTimerOnFirstCheck!==false) showToast('⏱️ ¿Empezamos? Pulsa Play para iniciar el cronómetro','info'); saveState(); renderTotals(); renderSections(); }));
+      box.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.edit); if(!it)return; renderSelectors(); document.getElementById('edit-id').value=it.id; document.getElementById('edit-name').value=it.name; document.getElementById('edit-section').value=it.section; document.getElementById('edit-qty').value=it.qty; document.getElementById('edit-price').value=getItemPrice(it).toFixed(2).replace('.',','); document.getElementById('edit-sup-hint').textContent=`Precio para: ${getActiveSupermarket().name}`; openModal('modal-edit'); }));
+      box.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.qty); if(!it)return; it.qty=Math.max(1,it.qty+ +btn.dataset.delta); saveState(); renderTotals(); renderSections(); }));
+      box.querySelectorAll('[data-price-edit]').forEach(inp=>inp.addEventListener('change',()=>{ const it=list.items.find(i=>i.id===inp.dataset.priceEdit); if(!it)return; const p=Math.max(0,parseFloat(inp.value.replace(',','.'))||0); it.price=p; it.prices=it.prices||{}; it.prices[state.activeSupermarketId]=p; saveState(); renderTotals(); }));
+      box.querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',()=>{ list.items=list.items.filter(i=>i.id!==btn.dataset.del); saveState(); renderTotals(); renderPills(); renderSections(); }));
+    }
+
+    function renderHistory() {
+      const ml = document.getElementById('history-month-label'); if (ml) ml.textContent = `${MONTH_NAMES[histSelectedMonth]} ${histSelectedYear}`;
+      const mt = state.history.filter(t => { const d=parseTicketDate(t.date); return d && d.getFullYear()===histSelectedYear && d.getMonth()===histSelectedMonth; });
+      const sb = document.getElementById('history-stats');
+      if (sb) {
+        const count=mt.length, total=mt.reduce((a,t)=>a+(Number(t.total)||0),0), avg=count?total/count:0;
+        const sc={}; mt.forEach(t=>{ sc[t.supermarket]=(sc[t.supermarket]||0)+1; });
+        const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+        sb.innerHTML = `
+          <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[10px] uppercase font-bold text-slate-400">Gasto mes</div><div class="font-extrabold text-sm sm:text-base text-merc-700 dark:text-emerald-400 mt-0.5">${fmtEur(total)}</div></div>
+          <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[10px] uppercase font-bold text-slate-400">Media / compra</div><div class="font-extrabold text-sm sm:text-base mt-0.5">${fmtEur(avg)}</div></div>
+          <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[10px] uppercase font-bold text-slate-400">Compras</div><div class="font-extrabold text-sm sm:text-base mt-0.5">${count}</div></div>
+          <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-[10px] uppercase font-bold text-slate-400">Súper habitual</div><div class="font-extrabold text-xs sm:text-sm truncate mt-0.5">${top}</div></div>`;
+      }
+      const listEl = document.getElementById('history-list'); if (!listEl) return;
+      if (!mt.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">No hay compras en ${MONTH_NAMES[histSelectedMonth]} ${histSelectedYear}.</div>`;
+        return;
+      }
+      listEl.innerHTML = mt.map(t => `
+        <button type="button" data-hist-id="${t.id}" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-merc-500 transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm truncate">${t.supermarket}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t.date} · ${t.duration||'—'} · ${t.itemCount||0} art.</div>
+          </div>
+          <div class="font-extrabold text-base text-merc-700 dark:text-emerald-400 shrink-0">${fmtEur(t.total)}</div>
+        </button>`).join('');
+      listEl.querySelectorAll('[data-hist-id]').forEach(btn => btn.addEventListener('click', () => {
+        const t = state.history.find(x => x.id === btn.dataset.histId); if (!t) return;
+        selectedHistoryTicketId = t.id;
+        document.getElementById('hd-header').innerHTML = `<div class="font-extrabold text-base">${t.supermarket}</div><div class="text-xs text-slate-500">${t.date} · ${t.duration||'—'}</div>`;
+        document.getElementById('hd-total').textContent = `Total: ${fmtEur(t.total)}`;
+        const body = document.getElementById('hd-body');
+        if (!t.lines || !t.lines.length) {
+          body.innerHTML = `<p class="text-sm text-center py-6 text-slate-500">Ticket manual por importe total (sin desglose de artículos).</p>`;
+        } else {
+          body.innerHTML = `<div class="divide-y divide-slate-100 dark:divide-slate-800">${t.lines.map(l => `
+            <div class="flex items-center justify-between gap-2 py-2 text-xs sm:text-sm">
+              <div class="min-w-0"><span class="font-bold">${l.qty}x</span> ${l.name}</div>
+              <div class="font-extrabold shrink-0">${fmtEur(l.qty * l.price)}</div>
+            </div>`).join('')}</div>`;
+        }
+        openModal('modal-history-detail');
+      }));
+    }
+
+    function getMonthsWithData() {
+      const set = new Set();
+      state.history.forEach(t => {
+        const d = parseTicketDate(t.date);
+        if (d) set.add(d.getFullYear() * 12 + d.getMonth());
+      });
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    function renderHistoryChart() {
+      const container = document.getElementById('history-chart-container'); if (!container) return;
+      const showP = !!document.getElementById('chart-chk-planned')?.checked;
+      const showR = !!document.getElementById('chart-chk-real')?.checked;
+      document.getElementById('chart-toggle-prev-year')?.classList.toggle('hidden', chartMode!=='months');
+      document.getElementById('chart-legend-prev')?.classList.toggle('hidden', !(chartMode==='months'&&chartComparePrevYear));
+      const periodNav = document.getElementById('chart-period-nav');
+      if (periodNav) periodNav.classList.toggle('hidden', chartMode !== 'weeks');
+      if (chartMode === 'weeks') {
+        const curKey = histSelectedYear * 12 + histSelectedMonth;
+        const monthsWithData = getMonthsWithData();
+        const prevKey = [...monthsWithData].reverse().find(k => k < curKey);
+        const nextKey = monthsWithData.find(k => k > curKey);
+        const lbl = document.getElementById('chart-period-label');
+        if (lbl) lbl.textContent = `${MONTH_NAMES[histSelectedMonth]} ${histSelectedYear}`;
+        const prevBtn = document.getElementById('chart-prev-month');
+        const nextBtn = document.getElementById('chart-next-month');
+        if (prevBtn) prevBtn.disabled = prevKey === undefined;
+        if (nextBtn) nextBtn.disabled = nextKey === undefined;
+      }
+      let buckets = chartMode==='weeks'
+        ? [1,2,3,4,5].map(w=>({label:`Sem ${w}`,planned:0,real:0,prevYear:0}))
+        : MONTH_NAMES.map(m=>({label:m.slice(0,3),planned:0,real:0,prevYear:0}));
+      state.history.forEach(t => {
+        const d = parseTicketDate(t.date); if (!d) return;
+        if (chartMode==='weeks') {
+          if (d.getFullYear()!==histSelectedYear||d.getMonth()!==histSelectedMonth) return;
+          const b = buckets[Math.min(4,Math.floor((d.getDate()-1)/7))];
+          b.real += Number(t.total)||0; b.planned += Number(t.planned!=null?t.planned:t.total)||0;
+        } else {
+          const b = buckets[d.getMonth()];
+          if (d.getFullYear()===histSelectedYear) { b.real += Number(t.total)||0; b.planned += Number(t.planned!=null?t.planned:t.total)||0; }
+          else if (d.getFullYear()===histSelectedYear-1) b.prevYear += Number(t.total)||0;
+        }
+      });
+      const isMonths = chartMode === 'months';
+      const maxVal = Math.max(10, ...buckets.map(b=>Math.max(showP?b.planned:0,showR?b.real:0,(isMonths&&chartComparePrevYear)?b.prevYear:0)));
+      const barW = isMonths ? 'w-1.5 sm:w-2.5' : 'w-3 sm:w-4';
+      const isLandscape = window.innerHeight < 500;
+      const chartH = isLandscape ? 'h-[125px]' : 'h-[190px]';
+      const barsH = isLandscape ? 92 : 150;
+      container.innerHTML = `<div class="flex items-end ${isMonths?'gap-0.5 sm:gap-1.5':'gap-2 sm:gap-3'} w-full ${chartH} px-0.5 pb-1">${buckets.map(b=>`
+        <div class="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1">
+          <div class="flex items-end justify-center gap-px" style="height:${barsH}px">
+            ${showP?`<div title="Previsto: ${fmtEur(b.planned)}" style="height:${Math.max(b.planned>0?4:0,Math.round(b.planned/maxVal*(barsH-4)))}px" class="${barW} bg-sky-500 rounded-t-sm"></div>`:''}
+            ${showR?`<div title="Real: ${fmtEur(b.real)}" style="height:${Math.max(b.real>0?4:0,Math.round(b.real/maxVal*(barsH-4)))}px" class="${barW} bg-emerald-600 rounded-t-sm"></div>`:''}
+            ${(isMonths&&chartComparePrevYear)?`<div title="Año anterior: ${fmtEur(b.prevYear)}" style="height:${Math.max(b.prevYear>0?4:0,Math.round(b.prevYear/maxVal*(barsH-4)))}px" class="${barW} bg-amber-500 rounded-t-sm"></div>`:''}
+          </div>
+          <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase leading-none whitespace-nowrap">${isMonths?b.label.slice(0,3):b.label}</span>
+        </div>`).join('')}</div>`;
+    }
+
+    function openPriceBaseModal() {
+      const sel = document.getElementById('price-base-store-select'); if (!sel) return;
+      sel.innerHTML = (state.supermarkets||[]).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+      sel.value = state.activeSupermarketId;
+      sel.onchange = () => renderPriceBaseList(sel.value);
+      const secSel = document.getElementById('pb-add-section');
+      if (secSel) secSel.innerHTML = `<option value="">Elegir sección (auto)...</option>` + (getActiveSupermarket().order||DEFAULT_SECTIONS).map(sec=>`<option value="${sec}">${sec.replace(/^\d+\.\s*/,'')}</option>`).join('');
+      const sInp = document.getElementById('price-base-search');
+      if (sInp) { sInp.value=''; priceBaseSearch=''; }
+      priceBaseDraft = {}; renderPriceBaseList(sel.value); openModal('modal-price-base');
+    }
+    function closePriceBaseModal() { priceBaseDraft={}; priceBaseSearch=''; closeModal('modal-pb-add'); closeModal('modal-price-base'); }
+    function deleteFromPriceBase(name, supId) {
+      const nk = normalize(name);
+      if (state.catalog) {
+        Object.keys(state.catalog).forEach(k => {
+          const e = state.catalog[k];
+          if (normalize(e?.name || k) === nk) delete state.catalog[k];
+        });
+      }
+      (state.lists||[]).forEach(l => {
+        if (Array.isArray(l.items)) l.items = l.items.filter(it => normalize(it.name) !== nk);
+      });
+      Object.keys(priceBaseDraft).forEach(dk => {
+        if (normalize(dk.split('::')[1] || '') === nk) delete priceBaseDraft[dk];
+      });
+      saveState(); renderAll(); renderPriceBaseList(supId);
+      showToast(`Eliminado: ${name}`, 'info');
+    }
+    function renderPriceBaseList(supId) {
+      const c = document.getElementById('price-base-list'); if (!c) return;
+      const sup = (state.supermarkets||[]).find(s=>s.id===supId); if (!sup) return;
+      const order = sup.order||DEFAULT_SECTIONS, map = new Map(), q = normalize(priceBaseSearch);
+      if (state.catalog) Object.entries(state.catalog).forEach(([k,e])=>{ const name=e.name||k; map.set(normalize(name),{name,section:e.section||DEFAULT_SECTIONS[6],price:(e.prices&&typeof e.prices[supId]==='number')?e.prices[supId]:0}); });
+      (state.lists||[]).forEach(l=>(l.items||[]).forEach(it=>{ const nk=normalize(it.name); if(nk&&!map.has(nk)) map.set(nk,{name:it.name.trim(),section:it.section||DEFAULT_SECTIONS[6],price:getItemPrice(it,supId)}); }));
+      const filtered = Array.from(map.values()).filter(it => !q || normalize(it.name).includes(q) || normalize(it.section).includes(q));
+      if (!filtered.length) { c.innerHTML=`<p class="text-sm text-slate-500 text-center py-8">${q?'No hay artículos que coincidan con tu búsqueda.':'No hay artículos todavía.'}</p>`; return; }
+      const groups = new Map();
+      filtered.forEach(it=>{ if(!groups.has(it.section)) groups.set(it.section,[]); groups.get(it.section).push(it); });
+      const ordered = Array.from(groups.keys()).sort((a, b) => {
+        const ia = order.indexOf(a);
+        const ib = order.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      c.innerHTML='';
+      ordered.forEach(sec=>{
+        const items=groups.get(sec).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+        const card=document.createElement('div'); card.className='rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800/50';
+        const hdr=document.createElement('div'); hdr.className='px-3.5 py-2 bg-slate-100 dark:bg-slate-800 text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300'; hdr.textContent=sec.replace(/^\d+\.\s*/,''); card.appendChild(hdr);
+        const listEl=document.createElement('div'); listEl.className='divide-y divide-slate-100 dark:divide-slate-700/70';
+        items.forEach(it=>{
+          const dk=`${supId}::${it.name}`, val=(dk in priceBaseDraft)?priceBaseDraft[dk]:it.price;
+          const row=document.createElement('div'); row.className='flex items-center justify-between gap-2 px-3 py-2';
+          const sp=document.createElement('span'); sp.className='flex-1 min-w-0 text-sm font-bold truncate'; sp.textContent=it.name;
+          const wrap=document.createElement('div'); wrap.className='flex items-center gap-1 shrink-0';
+          const inp=document.createElement('input'); inp.type='number'; inp.step='0.01'; inp.min='0'; inp.value=Number(val).toFixed(2);
+          inp.className='w-20 sm:w-24 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-right text-sm font-extrabold';
+          const selectPbPrice = () => setTimeout(() => { try { inp.select(); } catch (_) {} }, 25);
+          inp.addEventListener('focus', selectPbPrice);
+          inp.addEventListener('click', selectPbPrice);
+          inp.addEventListener('input',e=>{ priceBaseDraft[dk]=parseFloat(e.target.value)||0; });
+          const eur=document.createElement('span'); eur.className='text-xs font-bold text-slate-500'; eur.textContent='€';
+          const delBtn=document.createElement('button'); delBtn.type='button'; delBtn.title='Eliminar artículo de la base de precios'; delBtn.textContent='🗑️';
+          delBtn.className='ml-1 w-8 h-8 flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition text-sm shrink-0';
+          delBtn.addEventListener('click',()=>deleteFromPriceBase(it.name, supId));
+          wrap.appendChild(inp); wrap.appendChild(eur); wrap.appendChild(delBtn); row.appendChild(sp); row.appendChild(wrap); listEl.appendChild(row);
+        });
+        card.appendChild(listEl); c.appendChild(card);
+      });
+    }
+    function savePriceBaseChanges() {
+      if (!state.catalog) state.catalog={};
+      Object.entries(priceBaseDraft).forEach(([dk,val])=>{
+        const [supId,name]=dk.split('::'), p=Number(val)||0;
+        const k=normalize(name).replace(/[^a-z0-9]/g,'_').slice(0,40);
+        if (!state.catalog[k]) state.catalog[k]={name,section:guessSection(name),prices:{}};
+        state.catalog[k].prices=state.catalog[k].prices||{}; state.catalog[k].prices[supId]=p;
+        (state.lists||[]).forEach(l=>(l.items||[]).forEach(it=>{ if(normalize(it.name)===normalize(name)){ it.prices=it.prices||{}; it.prices[supId]=p; if(supId===state.activeSupermarketId) it.price=p; }}));
+      });
+      saveState(); renderAll(); closePriceBaseModal(); showToast('Base de precios actualizada');
+    }
+
+    function parseTicketTextWithDedup(raw) {
+      const seen=new Set(); let overlapsIgnored=0; const parsed=[];
+      raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(line=>{
+        const k=normalize(line); if(seen.has(k)){ overlapsIgnored++; return; } seen.add(k);
+        const m=line.match(/^(\d+)\s+(.+?)\s+(\d+[.,]\d{2})(?:\s+(\d+[.,]\d{2}))?$/);
+        if(m) parsed.push({name:m[2].trim(),qty:+m[1],price:parseFloat(m[3].replace(',','.'))});
+      });
+      return {parsed, overlapsIgnored};
+    }
+    function renderTicketComparison(parsedLines, overlapsIgnored) {
+      lastTicketParsed=parsedLines; lastTicketOverlaps=overlapsIgnored;
+      const box=document.getElementById('ticket-comparison-result'); box.classList.remove('hidden');
+      const list=getActiveList(); let mismatchCount=0, totalDiffEur=0, rowsHtml='';
+      parsedLines.forEach(tl=>{
+        const match=list.items.find(i=>normalize(i.name).includes(normalize(tl.name))||normalize(tl.name).includes(normalize(i.name)));
+        const expQty=match?match.qty:0, expPrice=match?getItemPrice(match):tl.price;
+        const qtyDiff=tl.qty!==expQty, pct=expPrice>0?Math.round(((tl.price-expPrice)/expPrice)*100):0;
+        const has=qtyDiff||pct!==0;
+        if(has){ mismatchCount++; totalDiffEur+=(tl.qty*tl.price)-(expQty*expPrice); }
+        if(onlyMismatchesFilter&&!has) return;
+        const tags=[]; if(tl.qty>expQty)tags.push('más unidades'); else if(tl.qty<expQty)tags.push('menos unidades');
+        if(pct>0)tags.push('más caro'); else if(pct<0)tags.push('más barato');
+        rowsHtml+=`<div class="p-3 rounded-xl border ${has?'border-rose-300 bg-rose-50/70 dark:bg-rose-950/30 dark:border-rose-800':'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
+          <div class="flex items-center justify-between gap-2 mb-2"><span class="font-extrabold text-sm truncate">${tl.name}</span>
+          ${has?`<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${tags.join(' · ')}</span>`:'<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">OK</span>'}</div>
+          <div class="grid grid-cols-3 gap-1.5 text-center text-xs bg-white/80 dark:bg-slate-800/70 rounded-lg p-1.5 border border-slate-200/70 dark:border-slate-700/70">
+            <div><div class="text-[10px] uppercase font-bold text-slate-400">Previsto</div><div class="font-extrabold">${expQty} ud · ${fmtEur(expPrice)}</div></div>
+            <div class="border-x border-slate-200 dark:border-slate-700 px-1"><div class="text-[10px] uppercase font-bold text-slate-400">Ticket</div><div class="font-extrabold ${qtyDiff?'text-rose-600':''}">${tl.qty} ud · ${fmtEur(tl.price)}</div></div>
+            <div><div class="text-[10px] uppercase font-bold text-slate-400">Dif. %</div><div class="font-extrabold text-sm ${pct>0?'text-rose-600':pct<0?'text-emerald-600':'text-slate-500'}">${pct>0?'+':''}${pct}%</div></div>
+          </div></div>`;
+      });
+      const diffSum = mismatchCount>0?` (${totalDiffEur>0?'+':''}${fmtEur(totalDiffEur)})`:'';
+      box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs font-bold">Total: ${parsedLines.length} · <span class="text-rose-600">${mismatchCount} descuadre(s)${diffSum}</span></div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          ${parsedLines.length?`<label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-list" type="checkbox" class="w-3.5 h-3.5 accent-merc-600 rounded"/><span>Actualizar lista</span></label><label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-catalog" type="checkbox" checked class="w-3.5 h-3.5 accent-merc-600 rounded"/><span>Actualizar base de precios</span></label><button id="btn-apply-ticket-prices" type="button" class="px-3 py-1.5 rounded-xl bg-merc-600 text-white text-xs font-bold shadow-sm">Aplicar precios reales</button>`:''}
+          <label class="flex items-center gap-2 cursor-pointer"><input id="toggle-only-mismatches" type="checkbox" ${onlyMismatchesFilter?'checked':''} class="sr-only peer"/><div class="relative w-9 h-5 bg-slate-300 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div><span class="text-xs font-bold">Solo descuadres</span></label>
+        </div></div>
+        ${overlapsIgnored>0?`<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 text-amber-800 dark:text-amber-200 text-xs font-bold">${overlapsIgnored} línea(s) solapada(s) ignorada(s).</div>`:''}
+        <div class="space-y-2">${rowsHtml||`<p class="text-sm text-center py-4 text-slate-500">${onlyMismatchesFilter?'¡Todo cuadra!':'No se detectaron líneas válidas.'}</p>`}</div>`;
+      document.getElementById('toggle-only-mismatches')?.addEventListener('change',e=>{ onlyMismatchesFilter=e.target.checked; renderTicketComparison(lastTicketParsed,lastTicketOverlaps); });
+      document.getElementById('btn-apply-ticket-prices')?.addEventListener('click',()=>{
+        const updList=!!document.getElementById('chk-update-list')?.checked;
+        const updCat=!!document.getElementById('chk-update-catalog')?.checked;
+        if(!updList && !updCat){
+          showToast('Marca al menos una opción: lista o base de precios','info');
+          return;
+        }
+        if(updCat&&!state.catalog) state.catalog={};
+        let u=0, cu=0;
+        lastTicketParsed.forEach(tl=>{
+          const m=list.items.find(i=>normalize(i.name).includes(normalize(tl.name))||normalize(tl.name).includes(normalize(i.name)));
+          if(updList&&m&&getItemPrice(m)!==tl.price){ m.prices=m.prices||{}; m.prices[state.activeSupermarketId]=tl.price; m.price=tl.price; u++; }
+          if(updCat){ const k=normalize(tl.name).replace(/[^a-z0-9]/g,'_').slice(0,40); if(k){ const ex=state.catalog[k]||{name:tl.name,section:m?m.section:guessSection(tl.name),prices:{}}; ex.prices=ex.prices||{}; ex.prices[state.activeSupermarketId]=tl.price; state.catalog[k]=ex; cu++; } }
+        });
+        saveState();
+        if(updList){ renderTotals(); renderSections(); }
+        renderTicketComparison(lastTicketParsed,lastTicketOverlaps);
+        const parts=[];
+        if(updList) parts.push(`${u} precio(s) en lista`);
+        if(updCat) parts.push(`${cu} en base de precios`);
+        showToast(parts.join(' y '));
+      });
+    }
+
+    function renderListsManager() {
+      const box = document.getElementById('lists-manager-container'); box.innerHTML='';
+      state.lists.forEach(list=>{
+        const row=document.createElement('div'); row.className=`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${list.id===state.activeListId?'border-merc-500 bg-merc-50/60 dark:bg-emerald-950/30':'border-slate-200 dark:border-slate-700'}`;
+        const inp=document.createElement('input'); inp.type='text'; inp.value=list.name; inp.className='flex-1 min-w-0 bg-transparent font-bold text-sm focus:outline-none px-2 py-1';
+        inp.addEventListener('change',()=>{ if(inp.value.trim()){ list.name=inp.value.trim(); saveState(); renderSelectors(); } });
+        const del=document.createElement('button'); del.type='button'; del.textContent='Eliminar'; del.disabled=state.lists.length<=1; del.className='px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 disabled:opacity-30';
+        del.addEventListener('click',()=>{ if(state.lists.length<=1)return; state.lists=state.lists.filter(l=>l.id!==list.id); if(state.activeListId===list.id) state.activeListId=state.lists[0].id; saveState(); renderAll(); renderListsManager(); });
+        row.appendChild(inp); row.appendChild(del); box.appendChild(row);
+      });
+    }
+    function renderSupermarketsManager() {
+      const box = document.getElementById('supermarkets-manager-container'); box.innerHTML='';
+      state.supermarkets.forEach(sup=>{
+        const row=document.createElement('div'); row.className=`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${sup.id===state.activeSupermarketId?'border-merc-500 bg-merc-50/60 dark:bg-emerald-950/30':'border-slate-200 dark:border-slate-700'}`;
+        const inp=document.createElement('input'); inp.type='text'; inp.value=sup.name; inp.className='flex-1 min-w-0 bg-transparent font-bold text-sm focus:outline-none px-2 py-1';
+        inp.addEventListener('change',()=>{ if(inp.value.trim()){ sup.name=inp.value.trim(); saveState(); renderSelectors(); } });
+        const del=document.createElement('button'); del.type='button'; del.textContent='Eliminar'; del.disabled=state.supermarkets.length<=1; del.className='px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 disabled:opacity-30';
+        del.addEventListener('click',()=>{ if(state.supermarkets.length<=1)return; state.supermarkets=state.supermarkets.filter(s=>s.id!==sup.id); if(state.activeSupermarketId===sup.id) state.activeSupermarketId=state.supermarkets[0].id; saveState(); renderAll(); renderSupermarketsManager(); });
+        row.appendChild(inp); row.appendChild(del); box.appendChild(row);
+      });
+    }
+    function renderAll() { applyScaleAndTheme(); renderSelectors(); renderTotals(); renderStoreLinks(); renderPills(); renderSections(); renderHistory(); updateTimerUI(); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const isFirst = !localStorage.getItem(STORAGE_KEY);
+        loadState();
+
+        (function applyMagicLinkFromUrlOrCookie() {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const db = params.get('db');
+            const key = params.get('key');
+            const fam = params.get('fam');
+
+            if (db || key || fam) {
+              if (db) state.cloudDbUrl = db.trim().replace(/\/+$/, '');
+              if (key) state.geminiApiKey = key.trim();
+              if (fam) {
+                const cleanFam = fam.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                if (cleanFam) { state.familyId = cleanFam; state.cloudUserId = cleanFam; }
+              }
+              setMagicHandoffCookie({
+                db: state.cloudDbUrl || '',
+                key: state.geminiApiKey || '',
+                fam: state.familyId || state.cloudUserId || ''
+              });
+              saveState();
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+              }
+              setTimeout(() => showToast('¡Todo listo! Tu familia y la IA ya están configuradas'), 400);
+              return;
+            }
+
+            if (!state.cloudDbUrl && !state.geminiApiKey && !(state.familyId || state.cloudUserId)) {
+              const cookieData = readMagicHandoffCookie();
+              if (cookieData && (cookieData.db || cookieData.key || cookieData.fam)) {
+                if (cookieData.db) state.cloudDbUrl = String(cookieData.db).trim().replace(/\/+$/, '');
+                if (cookieData.key) state.geminiApiKey = String(cookieData.key).trim();
+                if (cookieData.fam) {
+                  const cleanFam = String(cookieData.fam).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                  if (cleanFam) { state.familyId = cleanFam; state.cloudUserId = cleanFam; }
+                }
+                saveState();
+                clearMagicHandoffCookie();
+                setTimeout(() => showToast('Configuración transferida correctamente'), 400);
+              }
+            }
+          } catch (_) {}
+        })();
+
+        renderAll();
+        if (isFirst && !state.cloudDbUrl && !(state.familyId || state.cloudUserId)) openModal('modal-welcome');
+        else if (!state.postalCode) openModal('modal-cp');
+      } catch (err) {
+        try { renderAll(); } catch (_) {}
+        setTimeout(() => showToast('Aviso de arranque: ' + (err?.message || 'error'), 'error'), 300);
+      }
+
+      const on = (id,evt,fn) => { const el=document.getElementById(id); if(el) el.addEventListener(evt,fn); };
+      const TOUR_STEPS = [
+        { selector:'#tour-step-selectors', title:'Supermercado y Lista', desc:'Cambia de supermercado o de lista arriba. Pulsa el lápiz (✎) para crear, renombrar o pegar una lista desde texto.' },
+        { selector:'#tour-step-totals', title:'Previsto, En carro y Tiempo', desc:'Controla tu presupuesto estimado, lo que llevas en el carro y usa el cronómetro para guardar cada compra.' },
+        { selector:'#btn-open-order-sections', title:'Ordenar pasillos y Cadena de frío', desc:'Cada supermercado guarda su propio recorrido. Pulsa «Ordenar» para aplicar el orden óptimo de la cadena de frío.' },
+        { selector:'#btn-fab-add', title:'Añadir artículos (+)', desc:'Pulsa el botón verde + para añadir productos. La app recuerda la sección y el último precio.' },
+        { selector:'#btn-nav-scan', title:'Escáner de código de barras (EAN)', desc:'Abre la cámara para escanear un producto conectado a Open Food Facts.' },
+        { selector:'[data-tab="ticket"]', title:'Comparador de Ticket con IA', desc:'Úsalo al salir de caja para detectar descuadres de unidades o precio, o añade un ticket manual por importe total.' },
+        { selector:'[data-tab="history"]', title:'Historial de Compras', desc:'Consulta tu gasto por mes y año, abre gráficas comparativas (📊) o elimina/reutiliza tickets.' },
+        { selector:'#btn-open-share', title:'Ajustes, Backup y Nube', desc:'Comparte pendientes por WhatsApp, guarda/recupera tu Backup .JSON, sincroniza en la nube o accede a la Base de precios.' },
+        { selector:'#tour-profile-block', title:'Configura tu Familia y la Nube', desc:'Dentro de Ajustes, escribe un «ID Familia» (o pulsa 🎲) y guarda tu perfil para compartir listas y precios en la nube entre varios móviles.' },
+        { selector:'#tour-config-block', title:'Base de datos y API Key de Gemini', desc:'En Ajustes puedes abrir «Configuración avanzada / Técnica» para la nube, API Key y Enlace Mágico. Si no los tienes, escribe tu email arriba y pulsa «Solicitar datos de configuración».' }
+      ];
+      let tourIndex=0;
+      function positionTourStep() {
+        const s=TOUR_STEPS[tourIndex]; if(!s)return;
+        if(tourIndex>=7) openModal('modal-share'); else closeModal('modal-share');
+        document.getElementById('tour-step-badge').textContent=`Paso ${tourIndex+1} de ${TOUR_STEPS.length}`;
+        document.getElementById('tour-title').textContent=s.title;
+        document.getElementById('tour-desc').textContent=s.desc;
+        document.getElementById('btn-tour-prev').disabled=tourIndex===0;
+        document.getElementById('btn-tour-next').textContent=tourIndex===TOUR_STEPS.length-1?'Finalizar':'Siguiente';
+        const target=document.querySelector(s.selector), spot=document.getElementById('tour-spotlight'), tt=document.getElementById('tour-tooltip');
+        if(target){ target.scrollIntoView({behavior:'auto',block:'center'}); setTimeout(()=>{ const r=target.getBoundingClientRect(), pad=6; spot.style.top=Math.max(4,r.top-pad)+'px'; spot.style.left=Math.max(4,r.left-pad)+'px'; spot.style.width=Math.min(window.innerWidth-8,r.width+pad*2)+'px'; spot.style.height=(r.height+pad*2)+'px'; if(r.bottom>window.innerHeight*0.55){tt.style.bottom='auto';tt.style.top='1.25rem';}else{tt.style.top='auto';tt.style.bottom='1.25rem';} },100); }
+      }
+      function startTour(){ closeModal('modal-share'); closeModal('modal-welcome'); document.querySelector('[data-tab="shop"]')?.click(); tourIndex=0; document.getElementById('tour-overlay')?.classList.remove('hidden'); positionTourStep(); }
+      function endTour(){ closeModal('modal-share'); document.getElementById('tour-overlay')?.classList.add('hidden'); saveState(); }
+      on('btn-welcome-tour','click',()=>{ if(!document.getElementById('welcome-load-example')?.checked){ state.lists=[{id:'list-casa',name:'Casa',items:[]}]; state.activeListId='list-casa'; state.history=[]; saveState(); renderAll(); } startTour(); });
+      on('btn-welcome-skip','click',()=>{ if(!document.getElementById('welcome-load-example')?.checked){ state.lists=[{id:'list-casa',name:'Casa',items:[]}]; state.activeListId='list-casa'; state.history=[]; saveState(); renderAll(); } closeModal('modal-welcome'); });
+      on('btn-start-tour','click',startTour); on('btn-tour-close','click',endTour); on('btn-tour-skip','click',endTour);
+      on('btn-tour-prev','click',()=>{ if(tourIndex>0){tourIndex--;positionTourStep();} });
+      on('btn-tour-next','click',()=>{ if(tourIndex<TOUR_STEPS.length-1){tourIndex++;positionTourStep();}else{endTour();showToast('¡Tour completado!');} });
+
+      document.querySelectorAll('.nav-tab').forEach(btn=>btn.addEventListener('click',()=>{
+        const tab=btn.dataset.tab;
+        ['shop','ticket','history'].forEach(t=>document.getElementById('view-'+t).classList.toggle('hidden',t!==tab));
+        document.querySelectorAll('.nav-tab').forEach(b=>{ b.className=b.dataset.tab===tab?'nav-tab flex flex-col items-center justify-center gap-0.5 text-merc-600 dark:text-emerald-400 font-bold text-xs':'nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-semibold text-xs'; });
+        document.getElementById('btn-fab-add').classList.toggle('hidden',tab!=='shop');
+      }));
+      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+      on('btn-font-dec','click',()=>{ state.fontScale-=0.1; saveState(); applyScaleAndTheme(); });
+      on('btn-font-inc','click',()=>{ state.fontScale+=0.1; saveState(); applyScaleAndTheme(); });
+      on('btn-theme','click',()=>{ state.darkMode=!state.darkMode; saveState(); applyScaleAndTheme(); });
+      on('supermarket-select','change',e=>{ state.activeSupermarketId=e.target.value; state.activeFilter='ALL'; saveState(); renderAll(); });
+      on('list-select','change',e=>{ state.activeListId=e.target.value; state.activeFilter='ALL'; saveState(); renderAll(); });
+      on('btn-timer-toggle','click',toggleTimer); on('btn-timer-finish','click',finishPurchase);
+      on('btn-fab-add','click',()=>{ renderSelectors(); openModal('modal-add'); setTimeout(()=>document.getElementById('add-name')?.focus(),60); });
+      on('search-input','input',e=>{
+        searchQuery=e.target.value;
+        document.getElementById('btn-clear-search')?.classList.toggle('hidden',!searchQuery);
+        renderSections();
+      });
+      on('btn-clear-search','click',()=>{
+        searchQuery='';
+        const si=document.getElementById('search-input');
+        if(si){ si.value=''; si.focus(); }
+        document.getElementById('btn-clear-search')?.classList.add('hidden');
+        renderSections();
+      });
+      on('btn-toggle-collapse-all','click',()=>{
+        const sup=getActiveSupermarket();
+        const allC=sup.order.every(s=>state.collapsedSections[s]);
+        sup.order.forEach(s=>{ state.collapsedSections[s]=!allC; });
+        saveState(); renderSections();
+      });
+      on('toggle-hide-checked','change',e=>{
+        state.hideChecked=e.target.checked;
+        saveState(); renderSections();
+      });
+      const COLD_CHAIN_ORDER=[
+        '9. Droguería, limpieza y hogar','8. Bebidas','7. Despensa, salsas y especias',
+        '1. Frutería y verdura','3. Charcutería y embutidos','2. Carnicería',
+        '4. Lácteos, quesos y huevos','5. Refrigerados y platos preparados','6. Congelados'
+      ];
+      function renderOrderSectionsModal(){
+        const box=document.getElementById('order-sections-container'); if(!box) return;
+        const sup=getActiveSupermarket(), n=sup.order.length;
+        box.innerHTML=sup.order.map((sec,idx)=>`
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${sec.replace(/^\d+\.\s*/,'')}</span>
+            <select data-sec-pos="${idx}" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-extrabold cursor-pointer">
+              ${Array.from({length:n},(_,p)=>`<option value="${p}" ${p===idx?'selected':''}>${p+1}</option>`).join('')}
+            </select>
+          </div>`).join('');
+        box.querySelectorAll('[data-sec-pos]').forEach(sel=>sel.addEventListener('change',()=>{
+          const fromIdx=+sel.dataset.secPos, toIdx=+sel.value;
+          if(isNaN(fromIdx)||isNaN(toIdx)||fromIdx===toIdx) return;
+          const [moved]=sup.order.splice(fromIdx,1);
+          sup.order.splice(toIdx,0,moved);
+          saveState(); renderOrderSectionsModal(); renderPills(); renderSections();
+        }));
+      }
+      on('btn-open-order-sections','click',()=>{ renderOrderSectionsModal(); openModal('modal-order-sections'); });
+      on('btn-apply-cold-chain','click',()=>{
+        const sup = getActiveSupermarket();
+        sup.order.sort((a, b) => {
+          const ia = COLD_CHAIN_ORDER.indexOf(a);
+          const ib = COLD_CHAIN_ORDER.indexOf(b);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+        saveState(); renderOrderSectionsModal(); renderPills(); renderSections();
+        showToast('Orden óptimo (cadena de frío) aplicado');
+      });
+      on('add-qty-dec','click',()=>{ const i=document.getElementById('add-qty'); if(i) i.value=String(Math.max(1,(parseInt(i.value,10)||1)-1)); });
+      on('add-qty-inc','click',()=>{ const i=document.getElementById('add-qty'); if(i) i.value=String((parseInt(i.value,10)||1)+1); });
+      on('edit-qty-dec','click',()=>{ const i=document.getElementById('edit-qty'); if(i) i.value=String(Math.max(1,(parseInt(i.value,10)||1)-1)); });
+      on('edit-qty-inc','click',()=>{ const i=document.getElementById('edit-qty'); if(i) i.value=String((parseInt(i.value,10)||1)+1); });
+      const selectAllOnEnter = e => { const inp = e.target; setTimeout(() => { try { inp.setSelectionRange(0, inp.value.length); } catch (_) { inp.select(); } }, 30); };
+      on('add-price','focus',selectAllOnEnter); on('add-price','click',selectAllOnEnter);
+      on('edit-price','focus',selectAllOnEnter); on('edit-price','click',selectAllOnEnter);
+      on('pb-add-price','focus',selectAllOnEnter); on('pb-add-price','click',selectAllOnEnter);
+      on('form-add-item','submit',e=>{
+        e.preventDefault();
+        const name=document.getElementById('add-name').value.trim();
+        const secEl=document.getElementById('add-section');
+        const section=secEl.value;
+        const qty=Math.max(1,+document.getElementById('add-qty').value||1);
+        const price=Math.max(0,parseFloat(document.getElementById('add-price').value.replace(',','.'))||0);
+        const checked=document.getElementById('add-checked').checked;
+        if(!name) return;
+        if(!section){
+          showToast('Elige una sección para "'+name+'"','error');
+          secEl.focus();
+          return;
+        }
+        getActiveList().items.push({id:'p-'+Date.now(),name,section,qty,price,prices:{[state.activeSupermarketId]:price},checked});
+        document.getElementById('add-name').value='';
+        secEl.value='';
+        document.getElementById('add-qty').value='1';
+        document.getElementById('add-price').value='0,00';
+        saveState(); renderTotals(); renderPills(); renderSections();
+        showToast('Añadido: '+name);
+      });
+      on('add-name','input',e=>{
+        const raw=e.target.value.trim(), secEl=document.getElementById('add-section'), priceEl=document.getElementById('add-price');
+        if(!raw||!secEl) return;
+        const n=normalize(raw); let foundSec='', foundPrice=null;
+        if(state.catalog){
+          const c=Object.values(state.catalog).find(x=>{
+            const xn=normalize(x.name);
+            return xn===n||(n.length>=4&&xn.startsWith(n));
+          });
+          if(c){ foundSec=c.section||''; const p=c.prices?.[state.activeSupermarketId]; if(typeof p==='number'&&p>0) foundPrice=p; }
+        }
+        if(!foundSec||foundPrice===null){
+          for(const l of state.lists){
+            const m=l.items.find(i=>{
+              const iname=normalize(i.name);
+              return iname===n||(n.length>=4&&iname.startsWith(n));
+            });
+            if(m){ if(!foundSec&&m.section) foundSec=m.section; if(foundPrice===null){ const p=getItemPrice(m); if(p>0) foundPrice=p; } if(foundSec&&foundPrice!==null) break; }
+          }
+        }
+        if(!foundSec) foundSec=detectSectionStrict(raw);
+        secEl.value=foundSec||'';
+        if(priceEl&&foundPrice!==null) priceEl.value=foundPrice.toFixed(2).replace('.',',');
+      });
+      on('form-edit-item','submit',e=>{ e.preventDefault(); const it=getActiveList().items.find(i=>i.id===document.getElementById('edit-id').value); if(!it)return; it.name=document.getElementById('edit-name').value.trim(); it.section=document.getElementById('edit-section').value; it.qty=Math.max(1,+document.getElementById('edit-qty').value||1); it.price=Math.max(0,parseFloat(document.getElementById('edit-price').value.replace(',','.'))||0); it.prices=it.prices||{}; it.prices[state.activeSupermarketId]=it.price; closeModal('modal-edit'); saveState(); renderTotals(); renderPills(); renderSections(); showToast('Actualizado'); });
+      on('btn-nav-scan','click',()=>{ renderSelectors(); openModal('modal-add'); setTimeout(()=>document.getElementById('btn-scan-barcode')?.click(),120); });
+      on('btn-scan-barcode','click',async()=>{ if(typeof Html5Qrcode==='undefined')return showToast('Escáner no disponible','error'); const box=document.getElementById('scanner-box'); box.classList.remove('hidden'); try{ if(html5QrCode)try{await html5QrCode.stop();}catch(_){} html5QrCode=new Html5Qrcode('qr-reader'); await html5QrCode.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},async d=>{ await html5QrCode.stop(); box.classList.add('hidden'); document.getElementById('add-name').value='EAN '+d; }); }catch(_){ box.classList.add('hidden'); showToast('No se pudo abrir la cámara','error'); } });
+      on('btn-stop-scan','click',async()=>{ if(html5QrCode)try{await html5QrCode.stop();}catch(_){} document.getElementById('scanner-box').classList.add('hidden'); });
+
+      on('btn-open-share','click',()=>{
+        const sem=document.getElementById('settings-email'); if(sem) sem.value=state.userEmail||'';
+        const sfam=document.getElementById('settings-family-id'); if(sfam) sfam.value=state.familyId||state.cloudUserId||'';
+        const sat=document.getElementById('settings-ask-timer'); if(sat) sat.checked=state.askTimerOnFirstCheck!==false;
+        const sas=document.getElementById('settings-auto-sync'); if(sas) sas.checked=!!state.autoSync;
+        const cu=document.getElementById('cloud-db-url'); if(cu) cu.value=state.cloudDbUrl||'';
+        const uid=document.getElementById('cloud-user-id'); if(uid) uid.value=state.familyId||state.cloudUserId||'';
+        const adm=document.getElementById('settings-admin-email'); if(adm) adm.value=state.adminEmail||'listacompraia@gmail.com';
+        openModal('modal-share');
+      });
+      on('btn-open-config-help','click',()=>openModal('modal-config-help'));
+
+      function buildMagicLink() {
+        const db = (document.getElementById('cloud-db-url')?.value || state.cloudDbUrl || '').trim().replace(/\/+$/, '');
+        const key = (document.getElementById('gemini-api-key')?.value || state.geminiApiKey || '').trim();
+        const targetRaw = (document.getElementById('magic-target-family')?.value || '').trim();
+        const famRaw = targetRaw || (document.getElementById('settings-family-id')?.value || state.familyId || state.cloudUserId || '').trim();
+        const fam = famRaw.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (!db && !key && !fam) {
+          showToast('Rellena primero la URL de la BD, la API Key o el ID Familia', 'error');
+          return null;
+        }
+        const params = new URLSearchParams();
+        if (db) params.set('db', db);
+        if (key) params.set('key', key);
+        if (fam) params.set('fam', fam);
+        const baseUrl = window.location.origin + window.location.pathname;
+        return { url: `${baseUrl}?${params.toString()}`, fam };
+      }
+
+      on('btn-copy-magic-link','click',async()=>{
+        const info = buildMagicLink();
+        if (!info) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(info.url);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = info.url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(info.fam ? `Enlace mágico copiado (${info.fam})` : 'Enlace mágico copiado');
+        } catch (_) {
+          showToast('No se pudo copiar el enlace', 'error');
+        }
+      });
+
+      on('btn-wa-magic-link','click',()=>{
+        const info = buildMagicLink();
+        if (!info) return;
+        const msg = `Toma el enlace para configurar tu app Lista compra IA en 1 toque:\n${info.url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+      on('btn-request-config','click',()=>{
+        const userEmailInp=document.getElementById('settings-email');
+        const userEmail=(userEmailInp?.value||state.userEmail||'').trim();
+        if(!userEmail){
+          showToast('Introduce primero tu email en Perfil para poder enviar la petición','error');
+          if(userEmailInp){
+            userEmailInp.scrollIntoView({behavior:'smooth',block:'center'});
+            userEmailInp.focus();
+          }
+          return;
+        }
+        const famInp=document.getElementById('settings-family-id');
+        const famId=(famInp?.value||state.familyId||state.cloudUserId||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
+        if(!famId){
+          showToast('Crea primero un ID Familia (o pulsa 🎲) antes de solicitar los datos','error');
+          if(famInp){
+            famInp.scrollIntoView({behavior:'smooth',block:'center'});
+            famInp.focus();
+          }
+          return;
+        }
+        state.userEmail=userEmail;
+        state.familyId=famId;
+        state.cloudUserId=famId;
+        saveState();
+        const to=(document.getElementById('settings-admin-email')?.value||state.adminEmail||'listacompraia@gmail.com').trim();
+        const subject=encodeURIComponent('Solicitud de datos de configuración - Lista compra IA');
+        const body=encodeURIComponent(
+          `Hola,\n\nSolicito los datos de configuración para Lista compra IA (URL de base de datos en la nube y API Key de Gemini).\n\n` +
+          `Mi email: ${userEmail}\n` +
+          `ID Familia: ${famId}\n\nGracias.`
+        );
+        showToast('Abriendo tu app de correo... Pulsa Enviar para completar la solicitud','info');
+        window.location.href=`mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
+      });
+      on('btn-save-profile','click',()=>{
+        const email=(document.getElementById('settings-email')?.value||'').trim();
+        const fam=(document.getElementById('settings-family-id')?.value||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
+        state.userEmail=email; state.familyId=fam; state.cloudUserId=fam;
+        state.askTimerOnFirstCheck=!!document.getElementById('settings-ask-timer')?.checked;
+        state.autoSync=!!document.getElementById('settings-auto-sync')?.checked;
+        saveState(); renderAll(); showToast('Perfil y preferencias guardados');
+      });
+      on('btn-gen-family-id','click',()=>{
+        const base=(document.getElementById('settings-family-id')?.value||'familia').trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'familia';
+        const newId=`${base}-${Math.random().toString(36).substring(2,8)}`;
+        const sfam=document.getElementById('settings-family-id'); if(sfam) sfam.value=newId;
+        const cuid=document.getElementById('cloud-user-id'); if(cuid) cuid.value=newId;
+        state.familyId=newId; state.cloudUserId=newId; saveState(); showToast(`ID único generado: ${newId}`,'info');
+      });
+      on('btn-share-whatsapp','click',()=>{
+        const pending=getActiveList().items.filter(i=>!i.checked);
+        const text=`🛒 Lista ${getActiveList().name}:\n`+pending.map(i=>`- ${i.qty} x ${i.name}`).join('\n');
+        const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('Copiado para WhatsApp');
+      });
+      on('btn-open-price-base','click',openPriceBaseModal);
+      on('btn-pb-fab-add','click',()=>{
+        const secSel = document.getElementById('pb-add-section');
+        if (secSel) secSel.innerHTML = `<option value="">Elegir sección (auto)...</option>` + (getActiveSupermarket().order||DEFAULT_SECTIONS).map(sec=>`<option value="${sec}">${sec.replace(/^\d+\.\s*/,'')}</option>`).join('');
+        openModal('modal-pb-add');
+        setTimeout(()=>document.getElementById('pb-add-name')?.focus(),60);
+      });
+      on('pb-add-name','input',e=>{
+        const raw=e.target.value.trim(), secEl=document.getElementById('pb-add-section'), priceEl=document.getElementById('pb-add-price');
+        if(!raw||!secEl) return;
+        const n=normalize(raw); let foundSec='', foundPrice=null;
+        const supId=document.getElementById('price-base-store-select')?.value||state.activeSupermarketId;
+        if(state.catalog){
+          const c=Object.values(state.catalog).find(x=>{
+            const xn=normalize(x.name);
+            return xn===n||(n.length>=4&&xn.startsWith(n));
+          });
+          if(c){ foundSec=c.section||''; const p=c.prices?.[supId]; if(typeof p==='number'&&p>0) foundPrice=p; }
+        }
+        if(!foundSec||foundPrice===null){
+          for(const l of state.lists){
+            const m=l.items.find(i=>{
+              const iname=normalize(i.name);
+              return iname===n||(n.length>=4&&iname.startsWith(n));
+            });
+            if(m){ if(!foundSec&&m.section) foundSec=m.section; if(foundPrice===null){ const p=getItemPrice(m,supId); if(p>0) foundPrice=p; } if(foundSec&&foundPrice!==null) break; }
+          }
+        }
+        if(!foundSec) foundSec=detectSectionStrict(raw);
+        secEl.value=foundSec||'';
+        if(priceEl&&foundPrice!==null) priceEl.value=foundPrice.toFixed(2).replace('.',',');
+      });
+      on('price-base-search','input',e=>{
+        priceBaseSearch = e.target.value || '';
+        const supId = document.getElementById('price-base-store-select')?.value || state.activeSupermarketId;
+        renderPriceBaseList(supId);
+      });
+      on('form-pb-add','submit',e=>{
+        e.preventDefault();
+        const nameInp = document.getElementById('pb-add-name');
+        const secSel = document.getElementById('pb-add-section');
+        const priceInp = document.getElementById('pb-add-price');
+        const supId = document.getElementById('price-base-store-select')?.value || state.activeSupermarketId;
+        const name = (nameInp?.value || '').trim();
+        if (!name) return;
+        const section = secSel?.value;
+        if (!section) {
+          showToast('Elige una sección para "'+name+'"','error');
+          secSel?.focus();
+          return;
+        }
+        const price = Math.max(0, parseFloat((priceInp?.value || '0').replace(',','.')) || 0);
+        if (!state.catalog) state.catalog = {};
+        const k = normalize(name).replace(/[^a-z0-9]/g,'_').slice(0,40);
+        if (!state.catalog[k]) state.catalog[k] = { name, section, prices: {} };
+        state.catalog[k].name = name;
+        state.catalog[k].section = section;
+        state.catalog[k].prices = state.catalog[k].prices || {};
+        state.catalog[k].prices[supId] = price;
+        if (nameInp) nameInp.value = '';
+        if (secSel) secSel.value = '';
+        if (priceInp) priceInp.value = '0,00';
+        closeModal('modal-pb-add');
+        saveState(); renderPriceBaseList(supId);
+        showToast(`Añadido a base de precios: ${name}`);
+      });
+      on('btn-manage-lists','click',()=>{ renderListsManager(); openModal('modal-lists'); });
+      on('btn-manage-supermarkets','click',()=>{ renderSupermarketsManager(); openModal('modal-supermarkets'); });
+      on('form-create-list','submit',e=>{
+        e.preventDefault();
+        const inp=document.getElementById('new-list-name'); if(!inp||!inp.value.trim()) return;
+        const nl={id:'list-'+Date.now(),name:inp.value.trim(),items:[]};
+        state.lists.push(nl); state.activeListId=nl.id; inp.value='';
+        saveState(); renderAll(); renderListsManager();
+      });
+      on('form-create-supermarket','submit',e=>{
+        e.preventDefault();
+        const inp=document.getElementById('new-supermarket-name'); if(!inp||!inp.value.trim()) return;
+        const ns={id:'sup-'+Date.now(),name:inp.value.trim(),order:[...DEFAULT_SECTIONS]};
+        state.supermarkets.push(ns); state.activeSupermarketId=ns.id; inp.value='';
+        saveState(); renderAll(); renderSupermarketsManager();
+      });
+      on('btn-import-text-list','click',()=>{
+        const ta=document.getElementById('import-text-area'), raw=(ta?.value||'').trim();
+        if(!raw) return showToast('Pega primero el texto de la lista','error');
+        const list=getActiveList(); let added=0;
+        raw.split(/\r?\n/).forEach(line=>{
+          let clean=line.replace(/[\uFEFF\u200B-\u200D]/g,'').trim().replace(/^[-*•·\d.)\s]+/,'').replace(/\.+$/,'').trim();
+          if(!clean||/^lista de compra\s*:?$/i.test(clean)||clean.endsWith(':')) return;
+          let qty=1;
+          const mStart=clean.match(/^(\d+)\s*[xX×]?\s+(.+)$/), mEnd=clean.match(/^(.+?)\s*[xX×]\s*(\d+)$/);
+          if(mStart){ qty=Math.max(1,+mStart[1]); clean=mStart[2].trim(); } else if(mEnd){ clean=mEnd[1].trim(); qty=Math.max(1,+mEnd[2]); }
+          if(!clean) return;
+          const ck=normalize(clean).replace(/[^a-z0-9]/g,'_').slice(0,40), ci=state.catalog?.[ck];
+          const sec=ci?.section||guessSection(clean), kp=ci?.prices?.[state.activeSupermarketId]??0;
+          list.items.push({id:'p-'+Date.now()+'-'+Math.floor(Math.random()*1000),name:clean,section:sec,qty,price:kp,prices:{[state.activeSupermarketId]:kp},checked:false});
+          added++;
+        });
+        if(!added) return showToast('No se encontraron artículos válidos','error');
+        ta.value=''; saveState(); renderAll(); closeModal('modal-lists'); showToast(`${added} artículo(s) añadido(s)`);
+      });
+      on('btn-config-stores','click',()=>{
+        const ed=document.getElementById('store-links-editor'); if(!ed) return;
+        const links=Array.isArray(state.storeLinks)?state.storeLinks:[];
+        ed.innerHTML=[0,1,2].map(i=>{
+          const item=links[i]||{name:'',url:'https://',icon:'🛒'};
+          return `<div class="grid grid-cols-[1fr_1.6fr] gap-2"><input type="text" data-sl-name="${i}" value="${item.name}" placeholder="Nombre (ej: Dia)" required class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"/><input type="url" data-sl-url="${i}" value="${item.url}" placeholder="https://..." required class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"/></div>`;
+        }).join('');
+        openModal('modal-store-links');
+      });
+      on('form-store-links','submit',e=>{
+        e.preventDefault();
+        const icons=['🛒','🟡','🔵'];
+        state.storeLinks=[0,1,2].map(i=>({name:(document.querySelector(`[data-sl-name="${i}"]`)?.value||'').trim()||`Súper ${i+1}`,url:(document.querySelector(`[data-sl-url="${i}"]`)?.value||'').trim(),icon:state.storeLinks?.[i]?.icon||icons[i]}));
+        saveState(); renderStoreLinks(); closeModal('modal-store-links'); showToast('Accesos rápidos actualizados');
+      });
+      on('form-cp','submit',e=>{
+        e.preventDefault();
+        const cp=(document.getElementById('modal-cp-input')?.value||'').trim(); if(!cp) return;
+        state.postalCode=cp; saveState(); closeModal('modal-cp'); showToast(`Código postal guardado: ${cp}`);
+      });
+
+      on('btn-export-json','click',()=>{
+        const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+        const u=URL.createObjectURL(b);
+        const a=document.createElement('a'); a.href=u; a.download='lista_compra_backup.json'; a.click(); URL.revokeObjectURL(u);
+        showToast('Backup descargado');
+        const email=(state.userEmail||'').trim(), box=document.getElementById('backup-email-prompt'), target=document.getElementById('backup-email-target');
+        if(email&&box&&target){ target.textContent=email; box.classList.remove('hidden'); }
+      });
+      on('btn-backup-email-send','click',()=>{
+        const email=(state.userEmail||'').trim(); if(!email) return;
+        const subject=encodeURIComponent(`Backup Lista de Compra - ${new Date().toLocaleDateString('es-ES')}`);
+        const body=encodeURIComponent(`Copia de seguridad de tu Lista de Compra.\nID Familia: ${state.familyId||state.cloudUserId||'—'}\n(Adjunta lista_compra_backup.json).`);
+        document.getElementById('backup-email-prompt')?.classList.add('hidden');
+        window.location.href=`mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
+      });
+      on('btn-backup-email-close','click',()=>{ document.getElementById('backup-email-prompt')?.classList.add('hidden'); });
+      on('input-import-json','change',async e=>{ const f=e.target.files?.[0]; if(!f)return; try{ const p=JSON.parse(await f.text()); if(!p?.lists||!p?.supermarkets) throw 0; if(p.userEmail&&p.userEmail.startsWith('enc:')) p.userEmail=await decryptEmail(p.userEmail,p.familyId||p.cloudUserId||state.familyId); if(p.geminiApiKey&&p.geminiApiKey.startsWith('enc:')) p.geminiApiKey=await decryptEmail(p.geminiApiKey,p.familyId||p.cloudUserId||state.familyId); state={...state,...p}; saveState(); renderAll(); closeModal('modal-share'); showToast('Copia restaurada'); }catch(_){ showToast('Archivo JSON inválido','error'); }finally{ e.target.value=''; } });
+
+      const getEp=()=>{ const u=(document.getElementById('cloud-db-url')?.value||'').trim().replace(/\/+$/,''); const usr=(document.getElementById('cloud-user-id')?.value||state.familyId||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,''); if(!u||!usr)return null; state.cloudDbUrl=u; state.cloudUserId=usr; state.familyId=usr; saveState(); return { ep:`${u}/families/${usr}.json`, usr }; };
+      on('btn-cloud-save','click',async()=>{ const info=getEp(); if(!info)return showToast('Introduce URL e ID Familia','error'); try{ stampCloudDates(); saveState(); const payload=await buildCloudPayload(info.usr); const r=await fetch(info.ep,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); if(!r.ok)return showToast(`Error ${r.status}: Revisa las reglas de la nube`,'error'); showToast('Guardado en la nube (email y API Key cifrados)'); }catch(err){ showToast('Error de red al guardar','error'); } });
+      on('btn-cloud-load','click',async()=>{ const info=getEp(); if(!info)return showToast('Introduce URL e ID Familia','error'); try{ const r=await fetch(info.ep); if(!r.ok)return showToast(`Error ${r.status}: Revisa las reglas de la nube`,'error'); const d=await r.json(); if(!d?.lists)return showToast('Sin datos en la nube','info'); if(d.userEmail&&String(d.userEmail).startsWith('enc:')) d.userEmail=await decryptEmail(d.userEmail,info.usr); if(d.geminiApiKey&&String(d.geminiApiKey).startsWith('enc:')) d.geminiApiKey=await decryptEmail(d.geminiApiKey,info.usr); state={...state,...d}; saveState(); renderAll(); closeModal('modal-share'); showToast('Datos cargados de la nube'); }catch(err){ showToast('Error de red al cargar','error'); } });
+
+      on('btn-hist-prev-month','click',()=>{ histSelectedMonth--; if(histSelectedMonth<0){histSelectedMonth=11;histSelectedYear--;} renderHistory(); });
+      on('btn-hist-next-month','click',()=>{ histSelectedMonth++; if(histSelectedMonth>11){histSelectedMonth=0;histSelectedYear++;} renderHistory(); });
+      on('btn-open-history-chart','click',()=>{ openModal('modal-history-chart'); renderHistoryChart(); });
+      on('chart-prev-month','click',()=>{
+        const curKey = histSelectedYear * 12 + histSelectedMonth;
+        const prevKey = [...getMonthsWithData()].reverse().find(k => k < curKey);
+        if (prevKey !== undefined) {
+          histSelectedYear = Math.floor(prevKey / 12);
+          histSelectedMonth = prevKey % 12;
+          renderHistory();
+          renderHistoryChart();
+        }
+      });
+      on('chart-next-month','click',()=>{
+        const curKey = histSelectedYear * 12 + histSelectedMonth;
+        const nextKey = getMonthsWithData().find(k => k > curKey);
+        if (nextKey !== undefined) {
+          histSelectedYear = Math.floor(nextKey / 12);
+          histSelectedMonth = nextKey % 12;
+          renderHistory();
+          renderHistoryChart();
+        }
+      });
+      on('chart-mode-weeks','click',()=>{ chartMode='weeks'; document.getElementById('chart-mode-weeks').className='px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white'; document.getElementById('chart-mode-months').className='px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300'; renderHistoryChart(); });
+      on('chart-mode-months','click',()=>{ chartMode='months'; document.getElementById('chart-mode-months').className='px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white'; document.getElementById('chart-mode-weeks').className='px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300'; renderHistoryChart(); });
+      on('chart-toggle-prev-year','click',()=>{ chartComparePrevYear=!chartComparePrevYear; renderHistoryChart(); });
+      on('chart-chk-planned','change',renderHistoryChart); on('chart-chk-real','change',renderHistoryChart);
+
+      const mtd=document.getElementById('manual-ticket-date'), mtt=document.getElementById('manual-ticket-time');
+      if(mtd) mtd.value=new Date().toISOString().slice(0,10);
+      if(mtt) mtt.value=new Date().toTimeString().slice(0,5);
+      on('form-manual-ticket','submit',e=>{ e.preventDefault(); const sup=state.supermarkets.find(s=>s.id===document.getElementById('manual-ticket-sup').value)||getActiveSupermarket(); const total=parseFloat(document.getElementById('manual-ticket-total').value.replace(',','.')); const dv=document.getElementById('manual-ticket-date').value, tv=document.getElementById('manual-ticket-time').value||'12:00'; if(isNaN(total)||total<=0||!dv)return showToast('Importe inválido','error'); const [yy,mm,dd]=dv.split('-'); state.history.unshift({id:'t-'+Date.now(),date:`${dd}/${mm}/${yy} ${tv}`,supermarket:sup.name,duration:'Manual',itemCount:0,total,planned:total,lines:[]}); document.getElementById('manual-ticket-total').value=''; saveState(); renderHistory(); showToast(`Ticket guardado (${fmtEur(total)})`); });
+      on('btn-hd-delete','click',()=>{ if(!selectedHistoryTicketId)return; state.history=state.history.filter(x=>x.id!==selectedHistoryTicketId); selectedHistoryTicketId=null; saveState(); renderHistory(); closeModal('modal-history-detail'); showToast('Ticket eliminado','info'); });
+      on('btn-hd-reuse','click',()=>{ const t=state.history.find(x=>x.id===selectedHistoryTicketId); if(!t)return; const nl={id:'list-'+Date.now(),name:'Copia '+t.date.slice(0,10),items:(t.lines||[]).map((l,idx)=>({id:'r-'+Date.now()+'-'+idx,name:l.name,section:l.section||DEFAULT_SECTIONS[6],qty:l.qty,price:l.price,prices:{[state.activeSupermarketId]:l.price},checked:false}))}; state.lists.push(nl); state.activeListId=nl.id; saveState(); renderAll(); closeModal('modal-history-detail'); document.querySelector('[data-tab="shop"]').click(); showToast('Lista creada'); });
+
+      on('btn-compare-ticket','click',()=>{ const {parsed,overlapsIgnored}=parseTicketTextWithDedup(document.getElementById('ticket-textarea').value); renderTicketComparison(parsed,overlapsIgnored); });
+      on('btn-demo-ticket','click',()=>{ const demo='1 LECHE DESN P6 4,86\n2 PIZZA KEBAB 2,90 5,80\n1 PIZZA BBQ M.FINA 2,75\n2 JUDIA PLANA 350G 1,70 3,40\n2 BOLSA PLASTICO 0,15 0,30\n2 BOLSA PLASTICO 0,15 0,30'; document.getElementById('ticket-textarea').value=demo; const {parsed,overlapsIgnored}=parseTicketTextWithDedup(demo); renderTicketComparison(parsed,overlapsIgnored); showToast('Ticket demo cargado'); });
+
+      function preprocessTicketImage(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const scale = img.width > 1600 ? 1600 / img.width : 1;
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const d = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < d.data.length; i += 4) {
+              const g = 0.299 * d.data[i] + 0.587 * d.data[i + 1] + 0.114 * d.data[i + 2];
+              const v = g < 145 ? 0 : 255;
+              d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v;
+            }
+            ctx.putImageData(d, 0, 0);
+            resolve(canvas);
+          };
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      const gKeyInp = document.getElementById('gemini-api-key');
+      const gKeyStatus = document.getElementById('gemini-key-status');
+      const updateGeminiKeyStatus = () => {
+        if (!gKeyStatus) return;
+        const k = (gKeyInp?.value || state.geminiApiKey || '').trim();
+        if (k) {
+          gKeyStatus.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-400';
+          gKeyStatus.textContent = `✅ IA Gemini activa (clave detectada: ${k.slice(0, 6)}...)`;
+        } else {
+          gKeyStatus.className = 'text-[11px] font-bold text-slate-500';
+          gKeyStatus.textContent = 'ℹ️ Sin API Key (se usará OCR local Tesseract)';
+        }
+      };
+      if (gKeyInp) {
+        gKeyInp.value = state.geminiApiKey || '';
+        updateGeminiKeyStatus();
+        const saveGKey = e => {
+          state.geminiApiKey = e.target.value.trim();
+          saveState();
+          updateGeminiKeyStatus();
+        };
+        gKeyInp.addEventListener('input', saveGKey);
+        gKeyInp.addEventListener('change', e => {
+          saveGKey(e);
+          showToast(state.geminiApiKey ? 'API Key de Gemini guardada' : 'API Key eliminada', 'info');
+        });
+      }
+
+      const handleTicketFiles = async e => {
+        const files = [...(e.target.files || [])];
+        if (!files.length) return;
+        const status = document.getElementById('ocr-status');
+        const apiKey = (document.getElementById('gemini-api-key')?.value || state.geminiApiKey || '').trim();
+        let txt = '';
+
+        if (apiKey) {
+          if (status) status.textContent = `Leyendo ${files.length} foto(s) con Gemini IA...`;
+          try {
+            const parts = [{ text: 'Extrae únicamente las líneas de productos de este ticket de compra español. Devuelve SOLO una línea por producto con el formato exacto: CANTIDAD NOMBRE PRECIO_UNITARIO (usando coma decimal, sin el símbolo €, sin encabezados ni texto adicional). Ejemplo: 2 PIZZA KEBAB 2,90' }];
+            for (const f of files) {
+              const base64 = await new Promise((res, rej) => {
+                const reader = new FileReader();
+                reader.onload = () => res(String(reader.result).split(',')[1]);
+                reader.onerror = rej;
+                reader.readAsDataURL(f);
+              });
+              parts.push({ inlineData: { mimeType: f.type || 'image/jpeg', data: base64 } });
+            }
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts }] })
+            });
+            if (!resp.ok) {
+              const errData = await resp.json().catch(() => ({}));
+              const errMsg = errData?.error?.message || `HTTP ${resp.status}`;
+              throw new Error(errMsg);
+            }
+            const data = await resp.json();
+            txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (!txt.trim()) throw new Error('Gemini no devolvió texto');
+            document.getElementById('ticket-textarea').value = txt.trim();
+            if (status) status.textContent = '✅ Lectura con Gemini IA completada. Revisa y compara.';
+            e.target.value = '';
+            return;
+          } catch (err) {
+            if (status) status.textContent = `❌ Error Gemini IA: ${err.message}`;
+            showToast(`Error Gemini: ${err.message}`, 'error');
+            e.target.value = '';
+            return;
+          }
+        }
+
+        if (typeof Tesseract === 'undefined') {
+          if (status) status.textContent = 'OCR no disponible, pega el texto manualmente.';
+          return;
+        }
+        if (status) status.textContent = `Leyendo ${files.length} foto(s) con OCR local...`;
+        try {
+          for (const f of files) {
+            const c = await preprocessTicketImage(f);
+            const res = await Tesseract.recognize(c, 'spa');
+            txt += res.data.text + '\n';
+          }
+          document.getElementById('ticket-textarea').value = txt;
+          if (status) status.textContent = 'Lectura completada. Revisa y compara.';
+        } catch (_) {
+          if (status) status.textContent = 'No se pudo leer la imagen. Prueba otra foto o pega el texto.';
+        } finally {
+          e.target.value = '';
+        }
+      };
+      on('ticket-photo-input', 'change', handleTicketFiles);
+      on('ticket-camera-input', 'change', handleTicketFiles);
+
+      try {
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

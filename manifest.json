@@ -1,0 +1,19 @@
+{
+  "name": "Lista compra IA",
+  "short_name": "Lista Compra",
+  "description": "Tu asistente inteligente para hacer la compra más rápido, ahorrar en cada ticket y tener todo organizado por pasillos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b192c",
+  "theme_color": "#007a3d",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
