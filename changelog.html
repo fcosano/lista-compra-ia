@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Novedades · Lista compra IA</title>
+  <meta name="theme-color" content="#007a3d" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              merc: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#007a3d', 700: '#046c35' }
+            }
+          }
+        }
+      };
+    }
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm" style="padding-top: env(safe-area-inset-top);">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="icon.png" alt="Lista compra IA" class="w-9 h-9 rounded-xl shadow-sm shrink-0 object-cover" onerror="this.style.display='none'" />
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight truncate">Registro de cambios</h1>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Lista compra IA</p>
+        </div>
+      </div>
+      <a href="./index.html" class="shrink-0 px-3.5 py-2 rounded-xl bg-merc-600 hover:bg-merc-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+        ← Volver a la app
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 py-5 space-y-5 pb-12">
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+      Todos los cambios notables de <b>Lista compra IA</b>. Formato basado en
+      <a href="https://keepachangelog.com/es-ES/1.1.0/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-semibold underline">Keep a Changelog</a>.
+    </p>
+
+    <!-- v1.0.1 -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/70 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-50/80 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/60 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h2 class="font-extrabold text-lg text-emerald-900 dark:text-emerald-200">v1.0.1</h2>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wide">Actual</span>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-extrabold text-slate-900 dark:text-white mb-2">Añadido</h3>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>Normalización y migración automática del estado (<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">normalizeLoadedState</code>) para mejorar la estabilidad en iOS y Firebase y migrar copias de seguridad anteriores.</li>
+            <li>Franja superior compacta (importes sin decimales, indicador <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">min.:</code> con punto verde en directo) y modal de confirmación al finalizar compra.</li>
+            <li>Modo automático <b>Mi ruta</b> con orden aprendido por supermercado (<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">routeOrder</code>) como lista única y continua que mezcla secciones, etiqueta <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">🆕 Nuevo</code> para artículos aún no registrados en ruta y ocultación de precios en orientación vertical en móvil.</li>
+            <li>Gestión de cadenas (<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">chain</code>) con autodetección (incluyendo Mercadona, Deza, El Jamón, Lidl, Carrefour, Dia, Aldi, Eroski, Alcampo y Covirán), edición manual y precios/alias compartidos por cadena.</li>
+            <li>Secciones editables y ampliables por supermercado (por ejemplo, Menaje y ferretería), además de reordenación y orden óptimo por cadena de frío.</li>
+            <li>Sistema de alias para tickets (<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">🔗 Vincular</code>) vinculado a la cadena activa y actualización opcional del último registro del <b>Historial</b> sin duplicar compras.</li>
+            <li>Modal de novedades integrado y vista web de cambios adaptada al móvil (<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">changelog.html</code>).</li>
+          </ul>
+        </div>
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="font-extrabold text-amber-700 dark:text-amber-400 mb-2">Limitaciones conocidas</h3>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>En el comparador de tickets, el botón <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">🔗 Vincular</code> aparece solo cuando la línea del ticket no coincide con ningún artículo de la lista activa.</li>
+            <li>Aunque el selector permite elegir productos de la base de precios, no existe todavía un cruce directo ni una etiqueta visual específica para vínculos resueltos únicamente contra el catálogo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- v1.0.0 -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
+        <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">v1.0.0</h2>
+      </div>
+      <div class="p-5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <h3 class="font-extrabold text-slate-900 dark:text-white mb-2">Añadido</h3>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Estructura PWA completa con <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">index.html</code>, <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">manifest.json</code>, <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">sw.js</code> y soporte offline.</li>
+          <li>Barra de navegación inferior de 5 accesos: <b>Lista</b>, <b>Escáner</b>, <b>Ticket</b>, <b>Historial</b> y <b>Ajustes</b>.</li>
+          <li>Escáner de códigos de barras (EAN), OCR local con Tesseract.js y lectura de fotos de tickets mediante IA Gemini.</li>
+          <li>Sincronización en la nube con Firebase Realtime Database, <b>Enlace Mágico</b> para compartir configuración en 1 toque y cifrado AES-GCM para datos sensibles (email y API Key).</li>
+          <li>Base de precios editable por supermercado/cadena, importación de listas desde texto, exportación/importación de backup JSON, gráficas de gasto, modo oscuro y tour tutorial interactivo.</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="pt-2">
+      <a href="./index.html" class="flex items-center justify-center w-full py-3.5 rounded-2xl bg-merc-600 hover:bg-merc-700 text-white font-extrabold text-sm shadow-md active:scale-[0.99] transition">
+        ← Volver a Lista compra IA
+      </a>
+    </div>
+  </main>
+
+  <script>
+    try {
+      const raw = localStorage.getItem('lista_compra_inteligente_beta1_v3');
+      if (raw) {
+        const st = JSON.parse(raw);
+        if (st && st.darkMode) document.documentElement.classList.add('dark');
+      }
+    } catch (_) {}
+  </script>
+</body>
+</html>
