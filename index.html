@@ -1325,93 +1325,144 @@
       const hc = document.getElementById('toggle-hide-checked'); if (hc) hc.checked = !!state.hideChecked;
       const cb = document.getElementById('btn-toggle-collapse-all'); if (cb) cb.textContent = sup.order.every(s=>state.collapsedSections[s])?'Expandir':'Contraer';
 
+      const attachItemEvents = () => {
+        box.querySelectorAll('[data-chk]').forEach(btn => btn.addEventListener('click', () => {
+          const it = list.items.find(i => i.id === btn.dataset.chk); if (!it) return;
+          const was = list.items.filter(i => i.checked).length;
+          it.checked = !it.checked;
+          if (it.checked) {
+            recordRouteOrder(sup, it);
+            if (was === 0 && !state.timerRunning && state.askTimerOnFirstCheck !== false) {
+              showToast('⏱️ ¿Empezamos? Pulsa Play para iniciar el cronómetro', 'info');
+            }
+          }
+          saveState(); renderTotals(); renderSections();
+        }));
+        box.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => {
+          const it = list.items.find(i => i.id === btn.dataset.edit); if (!it) return;
+          renderSelectors();
+          document.getElementById('edit-id').value = it.id;
+          document.getElementById('edit-name').value = it.name;
+          document.getElementById('edit-section').value = it.section;
+          document.getElementById('edit-qty').value = it.qty;
+          document.getElementById('edit-price').value = getItemPrice(it).toFixed(2).replace('.', ',');
+          document.getElementById('edit-sup-hint').textContent = `Precio cadena: ${getSupChainKey()} (${getActiveSupermarket().name})`;
+          openModal('modal-edit');
+        }));
+        box.querySelectorAll('[data-qty]').forEach(btn => btn.addEventListener('click', () => {
+          const it = list.items.find(i => i.id === btn.dataset.qty); if (!it) return;
+          it.qty = Math.max(1, it.qty + +btn.dataset.delta);
+          saveState(); renderTotals(); renderSections();
+        }));
+        box.querySelectorAll('[data-price-edit]').forEach(inp => {
+          const selAll = () => setTimeout(() => { try { inp.setSelectionRange(0, inp.value.length); } catch (_) { inp.select(); } }, 25);
+          inp.addEventListener('focus', selAll);
+          inp.addEventListener('click', selAll);
+          inp.addEventListener('change', () => {
+            const it = list.items.find(i => i.id === inp.dataset.priceEdit); if (!it) return;
+            const p = Math.max(0, parseFloat(inp.value.replace(',', '.')) || 0);
+            setItemPriceForChain(it, state.activeSupermarketId, p);
+            saveState(); renderTotals();
+          });
+        });
+        box.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          list.items = list.items.filter(i => i.id !== btn.dataset.del);
+          saveState(); renderTotals(); renderPills(); renderSections();
+        }));
+      };
+
+      const renderItemRow = (item, showSectionTag) => {
+        const isNewInRoute = isRoute && routeOrder.indexOf(normalize(item.name)) === -1;
+        const secLabel = (item.section || '').replace(/^\d+\.\s*/, '');
+        return `
+          <div class="item-row flex items-center justify-between gap-2 px-3 py-2.5 ${item.checked ? 'opacity-55' : ''}">
+            <button type="button" data-chk="${item.id}" class="scaled-chk shrink-0 rounded-full border-2 flex items-center justify-center ${item.checked ? 'bg-merc-600 border-merc-600 text-white' : 'border-slate-300 dark:border-slate-600'}">
+              ${item.checked ? '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </button>
+            <button type="button" data-edit="${item.id}" class="flex-1 min-w-0 text-left">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="scaled-item font-bold truncate ${item.checked ? 'line-through text-slate-400' : ''}">${item.name}</span>
+                ${isNewInRoute ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">🆕 Nuevo</span>' : ''}
+              </div>
+              ${showSectionTag ? `<div class="text-[10px] font-semibold text-slate-400 truncate">${secLabel}</div>` : ''}
+            </button>
+            <div class="line-total-col route-price-col items-center gap-1 shrink-0">
+              <input type="text" inputmode="decimal" data-price-edit="${item.id}" value="${getItemPrice(item).toFixed(2).replace('.', ',')}" class="w-16 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-right text-xs font-bold" />
+              <span class="text-xs font-bold text-slate-500">€</span>
+            </div>
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
+              <button type="button" data-qty="${item.id}" data-delta="-1" class="px-2 py-1 font-extrabold text-sm">−</button>
+              <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+              <button type="button" data-qty="${item.id}" data-delta="1" class="px-2 py-1 font-extrabold text-sm">+</button>
+            </div>
+            <button type="button" data-del="${item.id}" class="p-1 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0">×</button>
+          </div>`;
+      };
+
+      if (isRoute) {
+        let routeItems = [...list.items];
+        if (state.activeFilter !== 'ALL') routeItems = routeItems.filter(i => i.section === state.activeFilter);
+        if (state.hideChecked) routeItems = routeItems.filter(i => !i.checked);
+        if (q) routeItems = routeItems.filter(i => normalize(i.name).includes(q));
+        routeItems.sort((a, b) => {
+          const ia = routeOrder.indexOf(normalize(a.name));
+          const ib = routeOrder.indexOf(normalize(b.name));
+          if (ia === -1 && ib === -1) return a.name.localeCompare(b.name, 'es');
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        });
+        box.innerHTML = routeItems.length
+          ? `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden"><div class="divide-y divide-slate-100 dark:divide-slate-800">${routeItems.map(it => renderItemRow(it, true)).join('')}</div></div>`
+          : `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">No hay productos que mostrar.</div>`;
+        attachItemEvents();
+        return;
+      }
+
       const allSecKeys = new Set(sup.order);
       list.items.forEach(i => { if (i.section && !allSecKeys.has(i.section)) allSecKeys.add(i.section); });
       const orderedSecs = Array.from(allSecKeys);
 
       let html = '';
       orderedSecs.forEach((sec, secIdx) => {
-        if (state.activeFilter!=='ALL' && state.activeFilter!==sec) return;
-        let items = list.items.filter(i=>i.section===sec); if (!items.length) return;
-        const doneCount = items.filter(i=>i.checked).length;
-        if (state.hideChecked) items = items.filter(i=>!i.checked);
-        if (q) items = items.filter(i=>normalize(i.name).includes(q));
+        if (state.activeFilter !== 'ALL' && state.activeFilter !== sec) return;
+        let items = list.items.filter(i => i.section === sec); if (!items.length) return;
+        const doneCount = items.filter(i => i.checked).length;
+        if (state.hideChecked) items = items.filter(i => !i.checked);
+        if (q) items = items.filter(i => normalize(i.name).includes(q));
         if (!items.length) return;
-
-        if (isRoute) {
-          items.sort((a, b) => {
-            const ia = routeOrder.indexOf(normalize(a.name));
-            const ib = routeOrder.indexOf(normalize(b.name));
-            if (ia === -1 && ib === -1) return a.name.localeCompare(b.name, 'es');
-            if (ia === -1) return 1;
-            if (ib === -1) return -1;
-            return ia - ib;
-          });
-        } else {
-          items.sort((a,b)=>a.name.localeCompare(b.name,'es'));
-        }
+        items.sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
         const collapsed = !!state.collapsedSections[sec] && !q;
         html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="sec-header flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200/70 dark:border-slate-700/70" data-toggle-sec="${sec}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="scaled-sec font-extrabold text-slate-900 dark:text-slate-100 truncate">${sec.replace(/^\d+\.\s*/,'')}</span>
-              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">${doneCount}/${list.items.filter(i=>i.section===sec).length}</span>
+              <span class="scaled-sec font-extrabold text-slate-900 dark:text-slate-100 truncate">${sec.replace(/^\d+\.\s*/, '')}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">${doneCount}/${list.items.filter(i => i.section === sec).length}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-move-sec="${secIdx}" data-dir="-1" ${secIdx===0?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-30 text-[10px]">▲</button>
-              <button type="button" data-move-sec="${secIdx}" data-dir="1" ${secIdx===orderedSecs.length-1?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-30 text-[10px]">▼</button>
+              <button type="button" data-move-sec="${secIdx}" data-dir="-1" ${secIdx === 0 ? 'disabled' : ''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-30 text-[10px]">▲</button>
+              <button type="button" data-move-sec="${secIdx}" data-dir="1" ${secIdx === orderedSecs.length - 1 ? 'disabled' : ''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-30 text-[10px]">▼</button>
             </div>
           </div>
-          <div class="${collapsed?'hidden':'divide-y divide-slate-100 dark:divide-slate-800'}">
-            ${items.map(item=>{
-              const isNewInRoute = isRoute && routeOrder.indexOf(normalize(item.name)) === -1;
-              return `
-              <div class="item-row flex items-center justify-between gap-2 px-3 py-2.5 ${item.checked?'opacity-55':''}">
-                <button type="button" data-chk="${item.id}" class="scaled-chk shrink-0 rounded-full border-2 flex items-center justify-center ${item.checked?'bg-merc-600 border-merc-600 text-white':'border-slate-300 dark:border-slate-600'}">
-                  ${item.checked?'<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>':''}
-                </button>
-                <button type="button" data-edit="${item.id}" class="flex-1 min-w-0 text-left flex items-center gap-1.5">
-                  <span class="scaled-item font-bold truncate ${item.checked?'line-through text-slate-400':''}">${item.name}</span>
-                  ${isNewInRoute?'<span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">🆕 Nuevo</span>':''}
-                </button>
-                <div class="line-total-col route-price-col items-center gap-1 shrink-0">
-                  <input type="text" inputmode="decimal" data-price-edit="${item.id}" value="${getItemPrice(item).toFixed(2).replace('.',',')}" class="w-16 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-right text-xs font-bold" />
-                  <span class="text-xs font-bold text-slate-500">€</span>
-                </div>
-                <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
-                  <button type="button" data-qty="${item.id}" data-delta="-1" class="px-2 py-1 font-extrabold text-sm">−</button>
-                  <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
-                  <button type="button" data-qty="${item.id}" data-delta="1" class="px-2 py-1 font-extrabold text-sm">+</button>
-                </div>
-                <button type="button" data-del="${item.id}" class="p-1 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0">×</button>
-              </div>`;
-            }).join('')}
-          </div></div>`;
+          <div class="${collapsed ? 'hidden' : 'divide-y divide-slate-100 dark:divide-slate-800'}">${items.map(it => renderItemRow(it, false)).join('')}</div>
+        </div>`;
       });
       box.innerHTML = html || `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">No hay productos que mostrar.</div>`;
 
-      box.querySelectorAll('[data-toggle-sec]').forEach(el=>el.addEventListener('click',e=>{ if(e.target.closest('[data-move-sec]')) return; state.collapsedSections[el.dataset.toggleSec]=!state.collapsedSections[el.dataset.toggleSec]; saveState(); renderSections(); }));
-      box.querySelectorAll('[data-move-sec]').forEach(btn=>btn.addEventListener('click',e=>{ e.stopPropagation(); const i=+btn.dataset.moveSec, t=i+ +btn.dataset.dir; if(t<0||t>=sup.order.length)return; const [m]=sup.order.splice(i,1); sup.order.splice(t,0,m); saveState(); renderPills(); renderSections(); }));
-      box.querySelectorAll('[data-chk]').forEach(btn=>btn.addEventListener('click',()=>{
-        const it=list.items.find(i=>i.id===btn.dataset.chk); if(!it)return;
-        const was=list.items.filter(i=>i.checked).length;
-        it.checked=!it.checked;
-        if(it.checked){
-          recordRouteOrder(sup, it);
-          if(was===0&&!state.timerRunning&&state.askTimerOnFirstCheck!==false) showToast('⏱️ ¿Empezamos? Pulsa Play para iniciar el cronómetro','info');
-        }
-        saveState(); renderTotals(); renderSections();
+      box.querySelectorAll('[data-toggle-sec]').forEach(el => el.addEventListener('click', e => {
+        if (e.target.closest('[data-move-sec]')) return;
+        state.collapsedSections[el.dataset.toggleSec] = !state.collapsedSections[el.dataset.toggleSec];
+        saveState(); renderSections();
       }));
-      box.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.edit); if(!it)return; renderSelectors(); document.getElementById('edit-id').value=it.id; document.getElementById('edit-name').value=it.name; document.getElementById('edit-section').value=it.section; document.getElementById('edit-qty').value=it.qty; document.getElementById('edit-price').value=getItemPrice(it).toFixed(2).replace('.',','); document.getElementById('edit-sup-hint').textContent=`Precio cadena: ${getSupChainKey()} (${getActiveSupermarket().name})`; openModal('modal-edit'); }));
-      box.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.qty); if(!it)return; it.qty=Math.max(1,it.qty+ +btn.dataset.delta); saveState(); renderTotals(); renderSections(); }));
-      box.querySelectorAll('[data-price-edit]').forEach(inp=>{
-        const selAll = () => setTimeout(() => { try { inp.setSelectionRange(0, inp.value.length); } catch (_) { inp.select(); } }, 25);
-        inp.addEventListener('focus', selAll);
-        inp.addEventListener('click', selAll);
-        inp.addEventListener('change',()=>{ const it=list.items.find(i=>i.id===inp.dataset.priceEdit); if(!it)return; const p=Math.max(0,parseFloat(inp.value.replace(',','.'))||0); setItemPriceForChain(it, state.activeSupermarketId, p); saveState(); renderTotals(); });
-      });
-      box.querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',()=>{ list.items=list.items.filter(i=>i.id!==btn.dataset.del); saveState(); renderTotals(); renderPills(); renderSections(); }));
+      box.querySelectorAll('[data-move-sec]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const i = +btn.dataset.moveSec, t = i + +btn.dataset.dir;
+        if (t < 0 || t >= sup.order.length) return;
+        const [m] = sup.order.splice(i, 1); sup.order.splice(t, 0, m);
+        saveState(); renderPills(); renderSections();
+      }));
+      attachItemEvents();
     }
 
     function renderHistory() {
