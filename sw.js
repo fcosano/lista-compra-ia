@@ -1,5 +1,5 @@
 // Service Worker para Lista compra IA (funcionalidad offline)
-const CACHE_NAME = 'lista-compra-ia-v4';
+const CACHE_NAME = 'lista-compra-ia-v1.0.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
