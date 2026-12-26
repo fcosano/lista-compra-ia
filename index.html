@@ -33,11 +33,13 @@
     body { padding-bottom: 5.5rem; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .scaled-sec { font-size: calc(0.875rem * var(--scale-factor)); }
+    .scaled-sec { font-size: calc(1rem * var(--scale-factor)); }
     .scaled-item { font-size: calc(0.9rem * var(--scale-factor)); }
     .scaled-chk { width: calc(1.5rem * var(--scale-factor)); height: calc(1.5rem * var(--scale-factor)); min-width: calc(1.5rem * var(--scale-factor)); }
     .line-total-col { display: none; }
     @media (min-width: 640px) { .line-total-col { display: flex; } }
+    body.route-mode-active:not(.route-landscape) .route-price-col { display: none !important; }
+    body.route-mode-active.route-landscape .route-price-col { display: flex !important; }
     @media (orientation: landscape) and (max-height: 500px) {
       #bottom-nav { display: none !important; }
       body { padding-bottom: 1.5rem; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
@@ -60,7 +62,7 @@
         el.className = 'bg-rose-600 text-white px-4 py-2.5 rounded-2xl shadow-xl font-bold text-xs text-left pointer-events-auto max-w-full overflow-x-auto whitespace-pre-wrap';
         el.textContent = 'JS Error' + src + ': ' + msg + line;
         box.appendChild(el);
-        if (e && e.filename && lineNo && typeof fetch === 'function') {
+        if (e && e.filename && lineNo && typeof fetch === 'function' && /^https?:/i.test(e.filename)) {
           fetch(e.filename).then(function (r) { return r.text(); }).then(function (txt) {
             var lines = txt.split('\n');
             var badLine = lines[lineNo - 1];
@@ -115,33 +117,33 @@
         </div>
       </div>
 
-      <div id="tour-step-totals" class="grid grid-cols-[1fr_1.15fr_1.5fr] sm:grid-cols-3 gap-1.5 sm:gap-2 rounded-xl">
-        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/90 px-2 py-1 border border-slate-200 dark:border-slate-700 min-w-0 flex flex-col justify-start gap-0.5">
+      <div id="tour-step-totals" class="grid grid-cols-[1fr_1.1fr_1.7fr] sm:grid-cols-3 gap-1.5 sm:gap-2 rounded-xl">
+        <div class="rounded-xl bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 min-w-0 flex flex-col justify-start gap-0.5">
           <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 truncate leading-none">Previsto</div>
-          <div id="total-planned" class="font-extrabold text-xs sm:text-base text-slate-900 dark:text-white leading-tight whitespace-nowrap">0,00 €</div>
+          <div id="total-planned" class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-tight whitespace-nowrap">0 €</div>
         </div>
-        <div class="rounded-xl bg-merc-50 dark:bg-emerald-950/50 px-2 py-1 border border-merc-500/30 dark:border-emerald-700 min-w-0 flex flex-col justify-start gap-0.5">
+        <div class="rounded-xl bg-merc-50 dark:bg-emerald-950/50 px-2.5 py-1.5 border border-merc-500/30 dark:border-emerald-700 min-w-0 flex flex-col justify-start gap-0.5">
           <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-merc-700 dark:text-emerald-400 truncate leading-none">En carro</div>
           <div class="flex items-baseline justify-between gap-1 leading-tight">
-            <span id="total-cart" class="font-extrabold text-xs sm:text-base text-merc-700 dark:text-emerald-300 leading-tight whitespace-nowrap">0,00 €</span>
+            <span id="total-cart" class="font-extrabold text-sm sm:text-base text-merc-700 dark:text-emerald-300 leading-tight whitespace-nowrap">0 €</span>
             <span id="count-cart" class="text-[9px] sm:text-[10px] font-bold text-merc-700/80 dark:text-emerald-400/90 leading-none">0/0</span>
           </div>
         </div>
-        <div id="timer-card" class="rounded-xl bg-amber-50 dark:bg-amber-950/40 px-2 py-1 border border-amber-200 dark:border-amber-800 flex items-start justify-between gap-1 min-w-0 transition-colors">
+        <div id="timer-card" class="rounded-xl bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1.5 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-2 min-w-0 transition-colors">
           <div class="flex flex-col justify-start gap-0.5 min-w-0">
-            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 truncate leading-none">Tiempo</div>
-            <div class="flex items-center gap-1 leading-tight">
-              <span id="timer-live-dot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-              <div id="timer-display" class="font-extrabold text-xs sm:text-base text-amber-900 dark:text-amber-200 leading-tight whitespace-nowrap">0 min</div>
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 truncate leading-none">min.:</div>
+            <div class="flex items-center gap-1.5 leading-tight">
+              <span id="timer-live-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <div id="timer-display" class="font-extrabold text-sm sm:text-base text-amber-900 dark:text-amber-200 leading-tight whitespace-nowrap">0</div>
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0 pt-0.5">
-            <button id="btn-timer-toggle" type="button" title="Iniciar / Pausar" class="w-6 h-6 flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition shadow-sm">
-              <svg id="timer-icon-play" class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="timer-icon-pause" class="w-3 h-3 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-timer-toggle" type="button" title="Iniciar / Pausar" class="w-8 h-8 flex items-center justify-center rounded-xl bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition shadow-sm">
+              <svg id="timer-icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="timer-icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             </button>
-            <button id="btn-timer-finish" type="button" title="Finalizar compra y guardar" class="w-6 h-6 flex items-center justify-center rounded-lg bg-merc-600 hover:bg-merc-700 text-white active:scale-95 transition shadow-sm">
-              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <button id="btn-timer-finish" type="button" title="Finalizar compra y guardar" class="w-8 h-8 flex items-center justify-center rounded-xl bg-merc-600 hover:bg-merc-700 text-white active:scale-95 transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </button>
           </div>
         </div>
@@ -154,8 +156,12 @@
   <main class="max-w-4xl mx-auto px-2.5 sm:px-4 pt-3">
     <!-- VISTA 1: LISTA -->
     <section id="view-shop" class="space-y-3">
-      <div class="flex items-center justify-between gap-1.5 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center gap-1.5 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+            <button id="btn-view-sections" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 text-merc-700 dark:text-emerald-400 shadow-sm transition whitespace-nowrap">📂 Secciones</button>
+            <button id="btn-view-route" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 transition whitespace-nowrap">🧭 Mi ruta</button>
+          </div>
           <button id="btn-toggle-collapse-all" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition whitespace-nowrap">Contraer</button>
           <button id="btn-open-order-sections" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition whitespace-nowrap">Ordenar</button>
         </div>
@@ -211,7 +217,7 @@
         </div>
       </div>
 
-      <!-- 9.1 AÑADIR TICKET MANUAL POR TOTAL -->
+      <!-- AÑADIR TICKET MANUAL POR TOTAL -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
         <div>
           <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">Añadir ticket manual por total</h3>
@@ -296,6 +302,21 @@
       </button>
     </div>
   </nav>
+
+  <!-- MODAL: CONFIRMAR FINALIZAR COMPRA -->
+  <div id="modal-confirm-finish" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="space-y-1">
+        <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Finalizar compra</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300">¿Terminar la compra y guardarla en el Historial?</p>
+        <p id="confirm-finish-summary" class="text-xs font-bold text-merc-700 dark:text-emerald-400 pt-1"></p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close="modal-confirm-finish" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Cancelar</button>
+        <button id="btn-confirm-finish-yes" type="button" class="px-5 py-2.5 rounded-xl bg-merc-600 hover:bg-merc-700 text-white text-xs font-bold shadow">Sí, guardar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: AÑADIR ARTÍCULO -->
   <div id="modal-add" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
@@ -464,23 +485,73 @@
           <span>🏷️</span><span>Base de precios</span>
         </button>
 
-        <button id="btn-start-tour" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-sm">Empezar tour tutorial</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-start-tour" type="button" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-sm">Empezar tour tutorial</button>
+          <button id="btn-open-changelog" type="button" title="Ver novedades de la versión" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-[11px] hover:border-emerald-500 transition shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>v1.0.1</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGELOG / NOVEDADES -->
+  <div id="modal-changelog" class="fixed inset-0 z-[75] hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3.5 max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="font-extrabold text-lg">Novedades v1.0.1</h3>
+        </div>
+        <button type="button" data-close="modal-changelog" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div class="overflow-y-auto flex-1 space-y-3 text-xs text-slate-600 dark:text-slate-300 pr-1">
+        <div class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+          <div class="font-extrabold text-emerald-800 dark:text-emerald-300">v1.0.1</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Estabilidad iOS/Firebase con <code>normalizeLoadedState</code> y migración de backups anteriores.</li>
+            <li>Franja superior compacta (sin decimales, <code>min.:</code> con punto verde) y confirmación al finalizar compra.</li>
+            <li>Modo automático <b>Mi ruta</b> con <code>routeOrder</code> por tienda, etiqueta <code>🆕 Nuevo</code> y ocultación de precio en vertical móvil.</li>
+            <li>Cadenas (<code>chain</code>) con autodetección (incluye Deza y El Jamón), edición manual y precios/alias compartidos.</li>
+            <li>Secciones editables y ampliables por supermercado (ej. Menaje y ferretería).</li>
+            <li>Alias de ticket (<code>🔗 Vincular</code>) y actualización del último registro del Historial sin duplicar.</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div class="font-extrabold text-slate-800 dark:text-slate-100">v1.0.0</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Barra inferior de 5 iconos, Escáner EAN, OCR Tesseract, Gemini IA, Enlace Mágico, cifrado AES-GCM, gráficas, Base de precios, backup JSON, Firebase y tour tutorial.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+        <a href="./CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 underline">Ver CHANGELOG.md</a>
+        <button type="button" data-close="modal-changelog" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-xs font-bold">Cerrar</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: ORDENAR SECCIONES -->
   <div id="modal-order-sections" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-      <div class="flex items-center justify-between">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between shrink-0">
         <h3 class="font-extrabold text-lg">Ordenar secciones</h3>
         <button type="button" data-close="modal-order-sections" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Elige la posición de cada pasillo en un toque o aplica el orden óptimo para la cadena de frío.</p>
-      <button id="btn-apply-cold-chain" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">❄️ Aplicar orden óptimo (cadena de frío)</button>
-      <div id="order-sections-container" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-      <div class="flex justify-end pt-1">
-        <button type="button" data-close="modal-order-sections" class="px-5 py-2.5 rounded-xl bg-merc-600 text-white text-sm font-bold shadow">Listo</button>
+      <p class="text-xs text-slate-500 dark:text-slate-400 shrink-0">Elige la posición de cada pasillo, añade/renombra secciones (ej. menaje/ferretería) o reinicia la ruta aprendida.</p>
+      <div class="grid grid-cols-2 gap-2 shrink-0">
+        <button id="btn-apply-cold-chain" type="button" class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">❄️ Cadena de frío</button>
+        <button id="btn-reset-route-order" type="button" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition">🧭 Reiniciar Mi ruta</button>
+      </div>
+      <form id="form-add-section" class="flex gap-2 shrink-0">
+        <input id="new-section-name" type="text" placeholder="Nueva sección (ej: 10. Menaje y ferretería)" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-merc-600 text-white text-xs font-bold shrink-0">+ Añadir</button>
+      </form>
+      <div id="order-sections-container" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+        <button id="btn-restore-default-sections" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Restaurar base</button>
+        <button type="button" data-close="modal-order-sections" class="px-5 py-2 rounded-xl bg-merc-600 text-white text-sm font-bold shadow">Listo</button>
       </div>
     </div>
   </div>
@@ -492,10 +563,25 @@
         <h3 class="font-extrabold text-lg">Gestionar supermercados</h3>
         <button type="button" data-close="modal-supermarkets" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
       </div>
-      <div id="supermarkets-manager-container" class="space-y-2 max-h-60 overflow-y-auto"></div>
-      <form id="form-create-supermarket" class="flex gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-        <input id="new-supermarket-name" type="text" placeholder="Nuevo súper (ej: Lidl)" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-sm font-bold">Crear</button>
+      <datalist id="chain-suggestions">
+        <option value="mercadona"></option>
+        <option value="deza"></option>
+        <option value="el-jamon"></option>
+        <option value="lidl"></option>
+        <option value="carrefour"></option>
+        <option value="dia"></option>
+        <option value="aldi"></option>
+        <option value="eroski"></option>
+        <option value="alcampo"></option>
+        <option value="coviran"></option>
+      </datalist>
+      <div id="supermarkets-manager-container" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <form id="form-create-supermarket" class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex gap-2">
+          <input id="new-supermarket-name" type="text" placeholder="Nuevo súper (ej: Deza Av. Barcelona)" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-merc-600 text-white text-sm font-bold">Crear</button>
+        </div>
+        <input id="new-supermarket-chain" type="text" list="chain-suggestions" placeholder="Cadena opcional (auto: mercadona, deza, el-jamon...)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
       </form>
     </div>
   </div>
@@ -518,6 +604,28 @@
         <button id="btn-import-text-list" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition">Añadir artículos a la lista activa</button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: VINCULAR ALIAS DE TICKET -->
+  <div id="modal-link-alias" class="fixed inset-0 z-[75] hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <form id="form-link-alias" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">🔗 Vincular línea de ticket</h3>
+        <button type="button" data-close="modal-link-alias" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-500 dark:text-slate-400">
+        Línea del ticket: <b id="link-alias-ticket-name" class="text-slate-900 dark:text-white"></b>
+        <span id="link-alias-chain-badge" class="ml-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold"></span>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Producto de tu lista o Base de precios</label>
+        <select id="link-alias-target" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold"></select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="modal-link-alias" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">Guardar alias</button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL: WEBS DE SUPERMERCADOS -->
@@ -557,7 +665,7 @@
       </div>
       <div class="px-4 py-3 bg-indigo-50 dark:bg-slate-800/80 border-b border-indigo-100 dark:border-slate-700 shrink-0 space-y-2.5">
         <div>
-          <label for="price-base-store-select" class="block text-[10px] font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">Supermercado</label>
+          <label for="price-base-store-select" class="block text-[10px] font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">Supermercado / Cadena</label>
           <select id="price-base-store-select" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-base sm:text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
         </div>
         <div class="relative">
@@ -733,27 +841,57 @@
   <script>
     const STORAGE_KEY = 'lista_compra_inteligente_beta1_v3';
     const MAGIC_COOKIE_NAME = 'lc_magic_handoff';
+    const MAGIC_FALLBACK_KEY = 'lista_compra_magic_handoff_v1';
     const DEFAULT_SECTIONS = [
       '1. Frutería y verdura', '2. Carnicería', '3. Charcutería y embutidos',
       '4. Lácteos, quesos y huevos', '5. Refrigerados y platos preparados', '6. Congelados',
       '7. Despensa, salsas y especias', '8. Bebidas', '9. Droguería, limpieza y hogar'
     ];
     const DEFAULT_SUPERMARKETS = [
-      { id: 'sup-manolete', name: 'Mercadona Av. Manolete', order: [...DEFAULT_SECTIONS] },
-      { id: 'sup-carrefour', name: 'Carrefour / Otro', order: [
+      { id: 'sup-manolete', name: 'Mercadona Av. Manolete', chain: 'mercadona', chainManual: false, order: [...DEFAULT_SECTIONS], routeOrder: [] },
+      { id: 'sup-carrefour', name: 'Carrefour / Otro', chain: 'carrefour', chainManual: false, order: [
         '9. Droguería, limpieza y hogar', '8. Bebidas', '7. Despensa, salsas y especias',
         '1. Frutería y verdura', '2. Carnicería', '3. Charcutería y embutidos',
         '4. Lácteos, quesos y huevos', '5. Refrigerados y platos preparados', '6. Congelados'
-      ]}
+      ], routeOrder: [] }
     ];
     const MONTH_NAMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+    function normalize(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function slugChain(raw) {
+      const s = normalize(raw).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return s || 'general';
+    }
+
+    function detectChain(nameOrRaw) {
+      const n = normalize(nameOrRaw);
+      if (!n) return 'general';
+      if (/\bmercadona\b/.test(n)) return 'mercadona';
+      if (/\bdeza\b/.test(n)) return 'deza';
+      if (/\bel\s*jamon\b|\bjamon\b/.test(n)) return 'el-jamon';
+      if (/\blidl\b/.test(n)) return 'lidl';
+      if (/\bcarrefour\b/.test(n)) return 'carrefour';
+      if (/\bdia\b/.test(n)) return 'dia';
+      if (/\baldi\b/.test(n)) return 'aldi';
+      if (/\beroski\b/.test(n)) return 'eroski';
+      if (/\balcampo\b/.test(n)) return 'alcampo';
+      if (/\bcoviran\b/.test(n)) return 'coviran';
+      return slugChain(n.split('/')[0]);
+    }
 
     function setMagicHandoffCookie(payloadObj) {
       try {
         const raw = encodeURIComponent(JSON.stringify(payloadObj));
         if (raw.length > 3600) return false;
-        const secureFlag = location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = `${MAGIC_COOKIE_NAME}=${raw}; Max-Age=600; Path=/; SameSite=Lax${secureFlag}`;
+        const canUseCookie = location.protocol === 'https:' || location.protocol === 'http:';
+        if (canUseCookie) {
+          const secureFlag = location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie = `${MAGIC_COOKIE_NAME}=${raw}; Max-Age=600; Path=/; SameSite=Lax${secureFlag}`;
+        }
+        try { localStorage.setItem(MAGIC_FALLBACK_KEY, JSON.stringify(payloadObj)); } catch (_) {}
         return true;
       } catch (_) {
         return false;
@@ -762,11 +900,17 @@
 
     function readMagicHandoffCookie() {
       try {
-        const match = document.cookie
-          .split('; ')
-          .find((row) => row.startsWith(MAGIC_COOKIE_NAME + '='));
-        if (!match) return null;
-        return JSON.parse(decodeURIComponent(match.slice(MAGIC_COOKIE_NAME.length + 1)));
+        const canUseCookie = location.protocol === 'https:' || location.protocol === 'http:';
+        if (canUseCookie && document.cookie) {
+          const match = document.cookie
+            .split('; ')
+            .find((row) => row.startsWith(MAGIC_COOKIE_NAME + '='));
+          if (match) return JSON.parse(decodeURIComponent(match.slice(MAGIC_COOKIE_NAME.length + 1)));
+        }
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem(MAGIC_FALLBACK_KEY);
+        return raw ? JSON.parse(raw) : null;
       } catch (_) {
         return null;
       }
@@ -774,14 +918,18 @@
 
     function clearMagicHandoffCookie() {
       try {
-        const secureFlag = location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = `${MAGIC_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax${secureFlag}`;
+        const canUseCookie = location.protocol === 'https:' || location.protocol === 'http:';
+        if (canUseCookie) {
+          const secureFlag = location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie = `${MAGIC_COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax${secureFlag}`;
+        }
       } catch (_) {}
+      try { localStorage.removeItem(MAGIC_FALLBACK_KEY); } catch (_) {}
     }
 
     function buildInitialItems() {
       let id = 1;
-      const it = (name, section, qty, price) => ({ id: 'p-' + (id++), name, section, qty, price, prices: { 'sup-manolete': price }, checked: false });
+      const it = (name, section, qty, price) => ({ id: 'p-' + (id++), name, section, qty, price, prices: { 'chain:mercadona': price, 'sup-manolete': price }, checked: false });
       return [
         it('Cebolla tubo','1. Frutería y verdura',1,1.40), it('Calabacín verde','1. Frutería y verdura',1,1.05),
         it('Coliflor','1. Frutería y verdura',1,1.69), it('Brócoli','1. Frutería y verdura',1,1.20),
@@ -802,15 +950,17 @@
     function createInitialState() {
       const items = buildInitialItems();
       return {
-        fontScale: 1.0, darkMode: false, hideChecked: false, activeFilter: 'ALL',
+        fontScale: 1.0, darkMode: false, hideChecked: false, activeFilter: 'ALL', viewMode: 'sections',
         activeSupermarketId: 'sup-manolete', supermarkets: DEFAULT_SUPERMARKETS,
         activeListId: 'list-casa', lists: [{ id: 'list-casa', name: 'Casa', items }],
         collapsedSections: {},
+        ticketAliases: {},
         history: [{
           id: 't-20261219', date: '19/12/2026 11:18', supermarket: 'Mercadona Av. Manolete',
           duration: '38 min', itemCount: items.length,
           total: items.reduce((a,i)=>a+i.qty*i.price,0),
           planned: items.reduce((a,i)=>a+i.qty*i.price,0),
+          isEstimate: true,
           lines: items.map(i => ({ name: i.name, section: i.section, qty: i.qty, price: i.price }))
         }],
         timerSeconds: 0, timerRunning: false, postalCode: '14001',
@@ -825,19 +975,117 @@
       };
     }
 
+    function normalizeLoadedState(rawState) {
+      const base = createInitialState();
+      const src = (rawState && typeof rawState === 'object') ? rawState : {};
+      const next = { ...base, ...src };
+
+      next.fontScale = Number.isFinite(Number(next.fontScale)) ? Number(next.fontScale) : 1.0;
+      next.darkMode = !!next.darkMode;
+      next.hideChecked = !!next.hideChecked;
+      next.viewMode = next.viewMode === 'route' ? 'route' : 'sections';
+      next.adminEmail = String(next.adminEmail || 'listacompraia@gmail.com').trim();
+      next.timerSeconds = Math.max(0, Number(next.timerSeconds) || 0);
+      next.timerRunning = !!next.timerRunning;
+
+      const rawSups = Array.isArray(src.supermarkets) && src.supermarkets.length ? src.supermarkets : DEFAULT_SUPERMARKETS;
+      next.supermarkets = rawSups.map((s, idx) => {
+        const obj = (s && typeof s === 'object') ? s : {};
+        const name = String(obj.name || `Supermercado ${idx + 1}`).trim() || `Supermercado ${idx + 1}`;
+        const chainManual = !!obj.chainManual;
+        const chain = obj.chain ? slugChain(obj.chain) : detectChain(name);
+        const order = Array.isArray(obj.order) && obj.order.length ? obj.order.map(String).filter(Boolean) : [...DEFAULT_SECTIONS];
+        const routeOrder = Array.isArray(obj.routeOrder) ? obj.routeOrder.map(String).filter(Boolean) : [];
+        return {
+          id: String(obj.id || `sup-${idx + 1}`),
+          name,
+          chain,
+          chainManual,
+          order,
+          routeOrder
+        };
+      });
+      if (!next.supermarkets.some(s => s.id === next.activeSupermarketId)) {
+        next.activeSupermarketId = next.supermarkets[0].id;
+      }
+
+      const rawLists = Array.isArray(src.lists) && src.lists.length ? src.lists : [{ id: 'list-casa', name: 'Casa', items: [] }];
+      next.lists = rawLists.map((l, idx) => {
+        const obj = (l && typeof l === 'object') ? l : {};
+        const items = Array.isArray(obj.items) ? obj.items.map((it, iIdx) => {
+          const item = (it && typeof it === 'object') ? it : {};
+          const price = Number(item.price) || 0;
+          const prices = (item.prices && typeof item.prices === 'object' && !Array.isArray(item.prices)) ? { ...item.prices } : {};
+          return {
+            id: String(item.id || `p-${idx}-${iIdx}-${Date.now()}`),
+            name: String(item.name || 'Artículo').trim() || 'Artículo',
+            section: String(item.section || DEFAULT_SECTIONS[6]),
+            qty: Math.max(1, parseInt(item.qty, 10) || 1),
+            price,
+            prices,
+            checked: !!item.checked
+          };
+        }) : [];
+        return {
+          id: String(obj.id || `list-${idx + 1}`),
+          name: String(obj.name || `Lista ${idx + 1}`).trim() || `Lista ${idx + 1}`,
+          items
+        };
+      });
+      if (!next.lists.some(l => l.id === next.activeListId)) {
+        next.activeListId = next.lists[0].id;
+      }
+
+      next.history = Array.isArray(src.history) ? src.history.filter(t => t && typeof t === 'object').map((t, idx) => ({
+        id: String(t.id || `t-${idx}-${Date.now()}`),
+        date: String(t.date || ''),
+        supermarket: String(t.supermarket || 'Supermercado'),
+        duration: String(t.duration || '—'),
+        itemCount: Number(t.itemCount) || 0,
+        total: Number(t.total) || 0,
+        planned: Number(t.planned != null ? t.planned : t.total) || 0,
+        isEstimate: t.isEstimate !== undefined ? !!t.isEstimate : false,
+        lines: Array.isArray(t.lines) ? t.lines : []
+      })) : [];
+
+      next.catalog = (src.catalog && typeof src.catalog === 'object' && !Array.isArray(src.catalog)) ? src.catalog : {};
+      next.ticketAliases = (src.ticketAliases && typeof src.ticketAliases === 'object' && !Array.isArray(src.ticketAliases)) ? src.ticketAliases : {};
+      next.collapsedSections = (src.collapsedSections && typeof src.collapsedSections === 'object' && !Array.isArray(src.collapsedSections)) ? src.collapsedSections : {};
+      next.storeLinks = Array.isArray(src.storeLinks) && src.storeLinks.length ? src.storeLinks : base.storeLinks;
+
+      return next;
+    }
+
     let state = createInitialState();
     let timerInterval = null, syncTimeout = null, html5QrCode = null;
     let selectedHistoryTicketId = null, lastTicketParsed = [], lastTicketOverlaps = 0;
     let onlyMismatchesFilter = false, searchQuery = '', priceBaseDraft = {}, priceBaseSearch = '';
+    let pendingAliasTicketName = '';
     const _now = new Date();
     let histSelectedYear = _now.getFullYear(), histSelectedMonth = _now.getMonth();
     let chartMode = 'weeks', chartComparePrevYear = false;
 
     const fmtEur = n => (Number(n)||0).toFixed(2).replace('.',',') + ' €';
-    const normalize = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-    const getItemPrice = (item, supId = state.activeSupermarketId) => (item?.prices && typeof item.prices[supId] === 'number') ? item.prices[supId] : (Number(item?.price)||0);
+    const fmtEurInt = n => Math.round(Number(n)||0) + ' €';
     const getActiveList = () => state.lists.find(l => l.id === state.activeListId) || state.lists[0];
     const getActiveSupermarket = () => state.supermarkets.find(s => s.id === state.activeSupermarketId) || state.supermarkets[0];
+    const getSupChainKey = (supId = state.activeSupermarketId) => {
+      const sup = state.supermarkets.find(s => s.id === supId) || getActiveSupermarket();
+      return sup?.chain ? slugChain(sup.chain) : detectChain(sup?.name || supId);
+    };
+    const getItemPrice = (item, supId = state.activeSupermarketId) => {
+      const chainKey = 'chain:' + getSupChainKey(supId);
+      if (item?.prices && typeof item.prices[chainKey] === 'number') return item.prices[chainKey];
+      if (item?.prices && typeof item.prices[supId] === 'number') return item.prices[supId];
+      return Number(item?.price) || 0;
+    };
+    const setItemPriceForChain = (item, supId, price) => {
+      item.prices = item.prices || {};
+      const chainKey = 'chain:' + getSupChainKey(supId);
+      item.prices[chainKey] = price;
+      item.prices[supId] = price;
+      if (supId === state.activeSupermarketId) item.price = price;
+    };
     const openModal = id => { const m = document.getElementById(id); if (!m) return; m.classList.remove('hidden'); m.classList.add('flex'); };
     const closeModal = id => { const m = document.getElementById(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); };
 
@@ -941,12 +1189,14 @@
         const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return;
         const p = JSON.parse(raw);
         if (p?.lists?.length && p?.supermarkets?.length) {
-          state = { ...state, ...p };
-          if (!state.adminEmail) state.adminEmail = 'listacompraia@gmail.com';
-          if (!state.lists.some(l=>l.id===state.activeListId)) state.activeListId = state.lists[0].id;
-          if (!state.supermarkets.some(s=>s.id===state.activeSupermarketId)) state.activeSupermarketId = state.supermarkets[0].id;
+          state = normalizeLoadedState(p);
         }
       } catch(_){}
+    }
+    function syncOrientationRouteClass() {
+      const isLandscape = window.innerWidth > window.innerHeight && window.innerHeight <= 520;
+      document.body.classList.toggle('route-mode-active', state.viewMode === 'route');
+      document.body.classList.toggle('route-landscape', isLandscape);
     }
     function applyScaleAndTheme() {
       state.fontScale = Math.min(1.5, Math.max(0.85, Math.round(state.fontScale*100)/100));
@@ -954,10 +1204,11 @@
       document.documentElement.classList.toggle('dark', !!state.darkMode);
       document.getElementById('icon-moon')?.classList.toggle('hidden', !!state.darkMode);
       document.getElementById('icon-sun')?.classList.toggle('hidden', !state.darkMode);
+      syncOrientationRouteClass();
     }
     function updateTimerUI() {
       const mins = Math.floor((state.timerSeconds||0)/60);
-      const d = document.getElementById('timer-display'); if (d) d.textContent = `${mins} min`;
+      const d = document.getElementById('timer-display'); if (d) d.textContent = `${mins}`;
       document.getElementById('timer-icon-play')?.classList.toggle('hidden', !!state.timerRunning);
       document.getElementById('timer-icon-pause')?.classList.toggle('hidden', !state.timerRunning);
       document.getElementById('timer-live-dot')?.classList.toggle('hidden', !state.timerRunning);
@@ -966,6 +1217,14 @@
       if (state.timerRunning) { state.timerRunning=false; clearInterval(timerInterval); timerInterval=null; }
       else { state.timerRunning=true; clearInterval(timerInterval); timerInterval=setInterval(()=>{ state.timerSeconds=(state.timerSeconds||0)+1; updateTimerUI(); },1000); }
       saveState(); updateTimerUI();
+    }
+    function openConfirmFinishModal() {
+      const list = getActiveList(), checked = list.items.filter(i=>i.checked);
+      if (!checked.length) return showToast('Marca al menos un artículo en carro','info');
+      const total = checked.reduce((a,i)=>a+i.qty*getItemPrice(i),0);
+      const summary = document.getElementById('confirm-finish-summary');
+      if (summary) summary.textContent = `${checked.length} artículo(s) · ${fmtEur(total)}`;
+      openModal('modal-confirm-finish');
     }
     function finishPurchase() {
       const list = getActiveList(), checked = list.items.filter(i=>i.checked);
@@ -977,7 +1236,8 @@
       state.history.unshift({
         id:'t-'+Date.now(), date: now.toLocaleDateString('es-ES')+' '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),
         supermarket: getActiveSupermarket().name, duration: `${mins} min`, itemCount: checked.length,
-        total, planned: total, lines: checked.map(i=>({name:i.name,section:i.section,qty:i.qty,price:getItemPrice(i)}))
+        total, planned: total, isEstimate: true,
+        lines: checked.map(i=>({name:i.name,section:i.section,qty:i.qty,price:getItemPrice(i)}))
       });
       state.timerSeconds=0; saveState(); updateTimerUI(); renderHistory();
       showToast(`Compra guardada en Historial (${fmtEur(total)})`);
@@ -993,6 +1253,7 @@
       if (/congelad|hielo|helado|croqueta|guisante/.test(n)) return '6. Congelados';
       if (/agua|refresco|cola|coca|pepsi|fanta|sprite|aquarius|nestea|casera|gaseosa|cerveza|vino|zumo|isotonica|bebida|tonica|energy|red bull|monster/.test(n)) return '8. Bebidas';
       if (/papel|higienico|lejia|detergente|suavizante|fregasuelos|jabon|bolsa|servilleta|limpieza|wc/.test(n)) return '9. Droguería, limpieza y hogar';
+      if (/sarten|olla|cazo|taper|menaje|ferreteria|destornillador|bombilla|pila|cable|martillo|clavo|tornillo|cinta/.test(n)) return '10. Menaje y ferretería';
       if (/arroz|pasta|macarron|espagueti|aceite|vinagre|sal|azucar|harina|cafe|nescafe|colacao|galleta|cereal|mostaza|ketchup|mayonesa|salsa|especia|atun|conserva|legumbre|lenteja|garbanzo|pina|pan/.test(n)) return '7. Despensa, salsas y especias';
       return '';
     }
@@ -1016,8 +1277,8 @@
       const planned = list.items.reduce((a,i)=>a+i.qty*getItemPrice(i),0);
       const checked = list.items.filter(i=>i.checked);
       const inCart = checked.reduce((a,i)=>a+i.qty*getItemPrice(i),0);
-      const ep = document.getElementById('total-planned'); if (ep) ep.textContent = fmtEur(planned);
-      const ec = document.getElementById('total-cart'); if (ec) ec.textContent = fmtEur(inCart);
+      const ep = document.getElementById('total-planned'); if (ep) ep.textContent = fmtEurInt(planned);
+      const ec = document.getElementById('total-cart'); if (ec) ec.textContent = fmtEurInt(inCart);
       const en = document.getElementById('count-cart'); if (en) en.textContent = `${checked.length}/${list.items.length}`;
     }
 
@@ -1037,43 +1298,84 @@
       box.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{ state.activeFilter=btn.dataset.filter; saveState(); renderPills(); renderSections(); }));
     }
 
+    function updateRouteModeButtons() {
+      const isRoute = state.viewMode === 'route';
+      const bSec = document.getElementById('btn-view-sections');
+      const bRoute = document.getElementById('btn-view-route');
+      if (bSec) bSec.className = `px-2 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${!isRoute ? 'bg-white dark:bg-slate-900 text-merc-700 dark:text-emerald-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}`;
+      if (bRoute) bRoute.className = `px-2 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${isRoute ? 'bg-white dark:bg-slate-900 text-merc-700 dark:text-emerald-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}`;
+      syncOrientationRouteClass();
+    }
+
+    function recordRouteOrder(sup, item) {
+      if (!sup || !item) return;
+      sup.routeOrder = Array.isArray(sup.routeOrder) ? sup.routeOrder : [];
+      const key = normalize(item.name);
+      if (!key) return;
+      sup.routeOrder = sup.routeOrder.filter(k => k !== key);
+      sup.routeOrder.push(key);
+    }
+
     function renderSections() {
       const box = document.getElementById('sections-container'); if (!box) return;
       const list = getActiveList(), sup = getActiveSupermarket(), q = normalize(searchQuery);
+      const isRoute = state.viewMode === 'route';
+      const routeOrder = Array.isArray(sup.routeOrder) ? sup.routeOrder : [];
+      updateRouteModeButtons();
       const hc = document.getElementById('toggle-hide-checked'); if (hc) hc.checked = !!state.hideChecked;
       const cb = document.getElementById('btn-toggle-collapse-all'); if (cb) cb.textContent = sup.order.every(s=>state.collapsedSections[s])?'Expandir':'Contraer';
 
+      const allSecKeys = new Set(sup.order);
+      list.items.forEach(i => { if (i.section && !allSecKeys.has(i.section)) allSecKeys.add(i.section); });
+      const orderedSecs = Array.from(allSecKeys);
+
       let html = '';
-      sup.order.forEach((sec, secIdx) => {
+      orderedSecs.forEach((sec, secIdx) => {
         if (state.activeFilter!=='ALL' && state.activeFilter!==sec) return;
         let items = list.items.filter(i=>i.section===sec); if (!items.length) return;
         const doneCount = items.filter(i=>i.checked).length;
         if (state.hideChecked) items = items.filter(i=>!i.checked);
         if (q) items = items.filter(i=>normalize(i.name).includes(q));
         if (!items.length) return;
-        items.sort((a,b)=>a.name.localeCompare(b.name,'es'));
+
+        if (isRoute) {
+          items.sort((a, b) => {
+            const ia = routeOrder.indexOf(normalize(a.name));
+            const ib = routeOrder.indexOf(normalize(b.name));
+            if (ia === -1 && ib === -1) return a.name.localeCompare(b.name, 'es');
+            if (ia === -1) return 1;
+            if (ib === -1) return -1;
+            return ia - ib;
+          });
+        } else {
+          items.sort((a,b)=>a.name.localeCompare(b.name,'es'));
+        }
+
         const collapsed = !!state.collapsedSections[sec] && !q;
         html += `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div class="sec-header flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none" data-toggle-sec="${sec}">
+          <div class="sec-header flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200/70 dark:border-slate-700/70" data-toggle-sec="${sec}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="scaled-sec font-extrabold truncate">${sec.replace(/^\d+\.\s*/,'')}</span>
-              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${doneCount}/${list.items.filter(i=>i.section===sec).length}</span>
+              <span class="scaled-sec font-extrabold text-slate-900 dark:text-slate-100 truncate">${sec.replace(/^\d+\.\s*/,'')}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">${doneCount}/${list.items.filter(i=>i.section===sec).length}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-move-sec="${secIdx}" data-dir="-1" ${secIdx===0?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30 text-[10px]">▲</button>
-              <button type="button" data-move-sec="${secIdx}" data-dir="1" ${secIdx===sup.order.length-1?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30 text-[10px]">▼</button>
+              <button type="button" data-move-sec="${secIdx}" data-dir="-1" ${secIdx===0?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-30 text-[10px]">▲</button>
+              <button type="button" data-move-sec="${secIdx}" data-dir="1" ${secIdx===orderedSecs.length-1?'disabled':''} class="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-30 text-[10px]">▼</button>
             </div>
           </div>
           <div class="${collapsed?'hidden':'divide-y divide-slate-100 dark:divide-slate-800'}">
-            ${items.map(item=>`
+            ${items.map(item=>{
+              const isNewInRoute = isRoute && routeOrder.indexOf(normalize(item.name)) === -1;
+              return `
               <div class="item-row flex items-center justify-between gap-2 px-3 py-2.5 ${item.checked?'opacity-55':''}">
                 <button type="button" data-chk="${item.id}" class="scaled-chk shrink-0 rounded-full border-2 flex items-center justify-center ${item.checked?'bg-merc-600 border-merc-600 text-white':'border-slate-300 dark:border-slate-600'}">
                   ${item.checked?'<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>':''}
                 </button>
-                <button type="button" data-edit="${item.id}" class="flex-1 min-w-0 text-left">
-                  <div class="scaled-item font-bold truncate ${item.checked?'line-through text-slate-400':''}">${item.name}</div>
+                <button type="button" data-edit="${item.id}" class="flex-1 min-w-0 text-left flex items-center gap-1.5">
+                  <span class="scaled-item font-bold truncate ${item.checked?'line-through text-slate-400':''}">${item.name}</span>
+                  ${isNewInRoute?'<span class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">🆕 Nuevo</span>':''}
                 </button>
-                <div class="line-total-col items-center gap-1 shrink-0">
+                <div class="line-total-col route-price-col items-center gap-1 shrink-0">
                   <input type="text" inputmode="decimal" data-price-edit="${item.id}" value="${getItemPrice(item).toFixed(2).replace('.',',')}" class="w-16 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-right text-xs font-bold" />
                   <span class="text-xs font-bold text-slate-500">€</span>
                 </div>
@@ -1083,17 +1385,32 @@
                   <button type="button" data-qty="${item.id}" data-delta="1" class="px-2 py-1 font-extrabold text-sm">+</button>
                 </div>
                 <button type="button" data-del="${item.id}" class="p-1 text-slate-400 hover:text-rose-600 text-sm font-bold shrink-0">×</button>
-              </div>`).join('')}
+              </div>`;
+            }).join('')}
           </div></div>`;
       });
       box.innerHTML = html || `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">No hay productos que mostrar.</div>`;
 
       box.querySelectorAll('[data-toggle-sec]').forEach(el=>el.addEventListener('click',e=>{ if(e.target.closest('[data-move-sec]')) return; state.collapsedSections[el.dataset.toggleSec]=!state.collapsedSections[el.dataset.toggleSec]; saveState(); renderSections(); }));
       box.querySelectorAll('[data-move-sec]').forEach(btn=>btn.addEventListener('click',e=>{ e.stopPropagation(); const i=+btn.dataset.moveSec, t=i+ +btn.dataset.dir; if(t<0||t>=sup.order.length)return; const [m]=sup.order.splice(i,1); sup.order.splice(t,0,m); saveState(); renderPills(); renderSections(); }));
-      box.querySelectorAll('[data-chk]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.chk); if(!it)return; const was=list.items.filter(i=>i.checked).length; it.checked=!it.checked; if(it.checked&&was===0&&!state.timerRunning&&state.askTimerOnFirstCheck!==false) showToast('⏱️ ¿Empezamos? Pulsa Play para iniciar el cronómetro','info'); saveState(); renderTotals(); renderSections(); }));
-      box.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.edit); if(!it)return; renderSelectors(); document.getElementById('edit-id').value=it.id; document.getElementById('edit-name').value=it.name; document.getElementById('edit-section').value=it.section; document.getElementById('edit-qty').value=it.qty; document.getElementById('edit-price').value=getItemPrice(it).toFixed(2).replace('.',','); document.getElementById('edit-sup-hint').textContent=`Precio para: ${getActiveSupermarket().name}`; openModal('modal-edit'); }));
+      box.querySelectorAll('[data-chk]').forEach(btn=>btn.addEventListener('click',()=>{
+        const it=list.items.find(i=>i.id===btn.dataset.chk); if(!it)return;
+        const was=list.items.filter(i=>i.checked).length;
+        it.checked=!it.checked;
+        if(it.checked){
+          recordRouteOrder(sup, it);
+          if(was===0&&!state.timerRunning&&state.askTimerOnFirstCheck!==false) showToast('⏱️ ¿Empezamos? Pulsa Play para iniciar el cronómetro','info');
+        }
+        saveState(); renderTotals(); renderSections();
+      }));
+      box.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.edit); if(!it)return; renderSelectors(); document.getElementById('edit-id').value=it.id; document.getElementById('edit-name').value=it.name; document.getElementById('edit-section').value=it.section; document.getElementById('edit-qty').value=it.qty; document.getElementById('edit-price').value=getItemPrice(it).toFixed(2).replace('.',','); document.getElementById('edit-sup-hint').textContent=`Precio cadena: ${getSupChainKey()} (${getActiveSupermarket().name})`; openModal('modal-edit'); }));
       box.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{ const it=list.items.find(i=>i.id===btn.dataset.qty); if(!it)return; it.qty=Math.max(1,it.qty+ +btn.dataset.delta); saveState(); renderTotals(); renderSections(); }));
-      box.querySelectorAll('[data-price-edit]').forEach(inp=>inp.addEventListener('change',()=>{ const it=list.items.find(i=>i.id===inp.dataset.priceEdit); if(!it)return; const p=Math.max(0,parseFloat(inp.value.replace(',','.'))||0); it.price=p; it.prices=it.prices||{}; it.prices[state.activeSupermarketId]=p; saveState(); renderTotals(); }));
+      box.querySelectorAll('[data-price-edit]').forEach(inp=>{
+        const selAll = () => setTimeout(() => { try { inp.setSelectionRange(0, inp.value.length); } catch (_) { inp.select(); } }, 25);
+        inp.addEventListener('focus', selAll);
+        inp.addEventListener('click', selAll);
+        inp.addEventListener('change',()=>{ const it=list.items.find(i=>i.id===inp.dataset.priceEdit); if(!it)return; const p=Math.max(0,parseFloat(inp.value.replace(',','.'))||0); setItemPriceForChain(it, state.activeSupermarketId, p); saveState(); renderTotals(); });
+      });
       box.querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',()=>{ list.items=list.items.filter(i=>i.id!==btn.dataset.del); saveState(); renderTotals(); renderPills(); renderSections(); }));
     }
 
@@ -1119,7 +1436,10 @@
       listEl.innerHTML = mt.map(t => `
         <button type="button" data-hist-id="${t.id}" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-merc-500 transition flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="font-extrabold text-sm truncate">${t.supermarket}</div>
+            <div class="font-extrabold text-sm truncate flex items-center gap-1.5">
+              <span>${t.supermarket}</span>
+              ${t.isEstimate?'<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 text-[10px]">Estimado</span>':''}
+            </div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t.date} · ${t.duration||'—'} · ${t.itemCount||0} art.</div>
           </div>
           <div class="font-extrabold text-base text-merc-700 dark:text-emerald-400 shrink-0">${fmtEur(t.total)}</div>
@@ -1206,7 +1526,7 @@
 
     function openPriceBaseModal() {
       const sel = document.getElementById('price-base-store-select'); if (!sel) return;
-      sel.innerHTML = (state.supermarkets||[]).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+      sel.innerHTML = (state.supermarkets||[]).map(s=>`<option value="${s.id}">${s.name} (${getSupChainKey(s.id)})</option>`).join('');
       sel.value = state.activeSupermarketId;
       sel.onchange = () => renderPriceBaseList(sel.value);
       const secSel = document.getElementById('pb-add-section');
@@ -1236,8 +1556,13 @@
     function renderPriceBaseList(supId) {
       const c = document.getElementById('price-base-list'); if (!c) return;
       const sup = (state.supermarkets||[]).find(s=>s.id===supId); if (!sup) return;
+      const chainKey = 'chain:' + getSupChainKey(supId);
       const order = sup.order||DEFAULT_SECTIONS, map = new Map(), q = normalize(priceBaseSearch);
-      if (state.catalog) Object.entries(state.catalog).forEach(([k,e])=>{ const name=e.name||k; map.set(normalize(name),{name,section:e.section||DEFAULT_SECTIONS[6],price:(e.prices&&typeof e.prices[supId]==='number')?e.prices[supId]:0}); });
+      if (state.catalog) Object.entries(state.catalog).forEach(([k,e])=>{
+        const name=e.name||k;
+        const p = (e.prices && typeof e.prices[chainKey]==='number') ? e.prices[chainKey] : ((e.prices && typeof e.prices[supId]==='number') ? e.prices[supId] : 0);
+        map.set(normalize(name),{name,section:e.section||DEFAULT_SECTIONS[6],price:p});
+      });
       (state.lists||[]).forEach(l=>(l.items||[]).forEach(it=>{ const nk=normalize(it.name); if(nk&&!map.has(nk)) map.set(nk,{name:it.name.trim(),section:it.section||DEFAULT_SECTIONS[6],price:getItemPrice(it,supId)}); }));
       const filtered = Array.from(map.values()).filter(it => !q || normalize(it.name).includes(q) || normalize(it.section).includes(q));
       if (!filtered.length) { c.innerHTML=`<p class="text-sm text-slate-500 text-center py-8">${q?'No hay artículos que coincidan con tu búsqueda.':'No hay artículos todavía.'}</p>`; return; }
@@ -1278,12 +1603,46 @@
       if (!state.catalog) state.catalog={};
       Object.entries(priceBaseDraft).forEach(([dk,val])=>{
         const [supId,name]=dk.split('::'), p=Number(val)||0;
+        const chainKey = 'chain:' + getSupChainKey(supId);
         const k=normalize(name).replace(/[^a-z0-9]/g,'_').slice(0,40);
         if (!state.catalog[k]) state.catalog[k]={name,section:guessSection(name),prices:{}};
-        state.catalog[k].prices=state.catalog[k].prices||{}; state.catalog[k].prices[supId]=p;
-        (state.lists||[]).forEach(l=>(l.items||[]).forEach(it=>{ if(normalize(it.name)===normalize(name)){ it.prices=it.prices||{}; it.prices[supId]=p; if(supId===state.activeSupermarketId) it.price=p; }}));
+        state.catalog[k].prices=state.catalog[k].prices||{};
+        state.catalog[k].prices[chainKey]=p;
+        state.catalog[k].prices[supId]=p;
+        (state.lists||[]).forEach(l=>(l.items||[]).forEach(it=>{ if(normalize(it.name)===normalize(name)) setItemPriceForChain(it, supId, p); }));
       });
       saveState(); renderAll(); closePriceBaseModal(); showToast('Base de precios actualizada');
+    }
+
+    function findTicketMatch(ticketName, list) {
+      const chain = getSupChainKey();
+      const aliasMap = state.ticketAliases?.[chain] || {};
+      const tNorm = normalize(ticketName);
+      const aliasedTarget = aliasMap[tNorm];
+      if (aliasedTarget) {
+        const hit = list.items.find(i => normalize(i.name) === normalize(aliasedTarget));
+        if (hit) return hit;
+      }
+      return list.items.find(i => normalize(i.name).includes(tNorm) || tNorm.includes(normalize(i.name)));
+    }
+
+    function openLinkAliasModal(ticketName) {
+      pendingAliasTicketName = ticketName;
+      const chain = getSupChainKey();
+      const lbl = document.getElementById('link-alias-ticket-name');
+      const badge = document.getElementById('link-alias-chain-badge');
+      const sel = document.getElementById('link-alias-target');
+      if (lbl) lbl.textContent = ticketName;
+      if (badge) badge.textContent = `cadena: ${chain}`;
+      const options = new Map();
+      (getActiveList().items || []).forEach(i => options.set(normalize(i.name), i.name));
+      Object.values(state.catalog || {}).forEach(c => { if (c?.name) options.set(normalize(c.name), c.name); });
+      if (sel) {
+        sel.innerHTML = Array.from(options.values())
+          .sort((a,b)=>a.localeCompare(b,'es'))
+          .map(name => `<option value="${name.replace(/"/g,'&quot;')}">${name}</option>`).join('');
+      }
+      openModal('modal-link-alias');
     }
 
     function parseTicketTextWithDedup(raw) {
@@ -1300,7 +1659,7 @@
       const box=document.getElementById('ticket-comparison-result'); box.classList.remove('hidden');
       const list=getActiveList(); let mismatchCount=0, totalDiffEur=0, rowsHtml='';
       parsedLines.forEach(tl=>{
-        const match=list.items.find(i=>normalize(i.name).includes(normalize(tl.name))||normalize(tl.name).includes(normalize(i.name)));
+        const match=findTicketMatch(tl.name, list);
         const expQty=match?match.qty:0, expPrice=match?getItemPrice(match):tl.price;
         const qtyDiff=tl.qty!==expQty, pct=expPrice>0?Math.round(((tl.price-expPrice)/expPrice)*100):0;
         const has=qtyDiff||pct!==0;
@@ -1308,9 +1667,10 @@
         if(onlyMismatchesFilter&&!has) return;
         const tags=[]; if(tl.qty>expQty)tags.push('más unidades'); else if(tl.qty<expQty)tags.push('menos unidades');
         if(pct>0)tags.push('más caro'); else if(pct<0)tags.push('más barato');
+        const linkBtn = !match ? `<button type="button" data-link-alias="${tl.name.replace(/"/g,'&quot;')}" class="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold">🔗 Vincular</button>` : '';
         rowsHtml+=`<div class="p-3 rounded-xl border ${has?'border-rose-300 bg-rose-50/70 dark:bg-rose-950/30 dark:border-rose-800':'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}">
           <div class="flex items-center justify-between gap-2 mb-2"><span class="font-extrabold text-sm truncate">${tl.name}</span>
-          ${has?`<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${tags.join(' · ')}</span>`:'<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">OK</span>'}</div>
+          <div class="flex items-center gap-1.5 shrink-0">${linkBtn}${has?`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${tags.join(' · ')}</span>`:'<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">OK</span>'}</div></div>
           <div class="grid grid-cols-3 gap-1.5 text-center text-xs bg-white/80 dark:bg-slate-800/70 rounded-lg p-1.5 border border-slate-200/70 dark:border-slate-700/70">
             <div><div class="text-[10px] uppercase font-bold text-slate-400">Previsto</div><div class="font-extrabold">${expQty} ud · ${fmtEur(expPrice)}</div></div>
             <div class="border-x border-slate-200 dark:border-slate-700 px-1"><div class="text-[10px] uppercase font-bold text-slate-400">Ticket</div><div class="font-extrabold ${qtyDiff?'text-rose-600':''}">${tl.qty} ud · ${fmtEur(tl.price)}</div></div>
@@ -1321,33 +1681,62 @@
       box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="text-xs font-bold">Total: ${parsedLines.length} · <span class="text-rose-600">${mismatchCount} descuadre(s)${diffSum}</span></div>
         <div class="flex flex-wrap items-center gap-2.5">
-          ${parsedLines.length?`<label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-list" type="checkbox" class="w-3.5 h-3.5 accent-merc-600 rounded"/><span>Actualizar lista</span></label><label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-catalog" type="checkbox" checked class="w-3.5 h-3.5 accent-merc-600 rounded"/><span>Actualizar base de precios</span></label><button id="btn-apply-ticket-prices" type="button" class="px-3 py-1.5 rounded-xl bg-merc-600 text-white text-xs font-bold shadow-sm">Aplicar precios reales</button>`:''}
+          ${parsedLines.length?`<label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-list" type="checkbox" class="w-3.5 h-3.5 accent-merc-600 rounded"/><span>Actualizar lista</span></label><label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-catalog" type="checkbox" checked class="w-3.5 h-3.5 accent-merc-600 rounded"/><span>Actualizar base de precios</span></label><label class="flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"><input id="chk-update-history" type="checkbox" checked class="w-3.5 h-3.5 accent-indigo-600 rounded"/><span>Actualizar último Historial</span></label><button id="btn-apply-ticket-prices" type="button" class="px-3 py-1.5 rounded-xl bg-merc-600 text-white text-xs font-bold shadow-sm">Aplicar y guardar</button>`:''}
           <label class="flex items-center gap-2 cursor-pointer"><input id="toggle-only-mismatches" type="checkbox" ${onlyMismatchesFilter?'checked':''} class="sr-only peer"/><div class="relative w-9 h-5 bg-slate-300 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div><span class="text-xs font-bold">Solo descuadres</span></label>
         </div></div>
         ${overlapsIgnored>0?`<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 text-amber-800 dark:text-amber-200 text-xs font-bold">${overlapsIgnored} línea(s) solapada(s) ignorada(s).</div>`:''}
         <div class="space-y-2">${rowsHtml||`<p class="text-sm text-center py-4 text-slate-500">${onlyMismatchesFilter?'¡Todo cuadra!':'No se detectaron líneas válidas.'}</p>`}</div>`;
+      box.querySelectorAll('[data-link-alias]').forEach(btn => btn.addEventListener('click', () => openLinkAliasModal(btn.dataset.linkAlias)));
       document.getElementById('toggle-only-mismatches')?.addEventListener('change',e=>{ onlyMismatchesFilter=e.target.checked; renderTicketComparison(lastTicketParsed,lastTicketOverlaps); });
       document.getElementById('btn-apply-ticket-prices')?.addEventListener('click',()=>{
         const updList=!!document.getElementById('chk-update-list')?.checked;
         const updCat=!!document.getElementById('chk-update-catalog')?.checked;
-        if(!updList && !updCat){
-          showToast('Marca al menos una opción: lista o base de precios','info');
+        const updHist=!!document.getElementById('chk-update-history')?.checked;
+        if(!updList && !updCat && !updHist){
+          showToast('Marca al menos una opción: lista, base de precios o historial','info');
           return;
         }
         if(updCat&&!state.catalog) state.catalog={};
+        const chainKey = 'chain:' + getSupChainKey();
         let u=0, cu=0;
         lastTicketParsed.forEach(tl=>{
-          const m=list.items.find(i=>normalize(i.name).includes(normalize(tl.name))||normalize(tl.name).includes(normalize(i.name)));
-          if(updList&&m&&getItemPrice(m)!==tl.price){ m.prices=m.prices||{}; m.prices[state.activeSupermarketId]=tl.price; m.price=tl.price; u++; }
-          if(updCat){ const k=normalize(tl.name).replace(/[^a-z0-9]/g,'_').slice(0,40); if(k){ const ex=state.catalog[k]||{name:tl.name,section:m?m.section:guessSection(tl.name),prices:{}}; ex.prices=ex.prices||{}; ex.prices[state.activeSupermarketId]=tl.price; state.catalog[k]=ex; cu++; } }
+          const m=findTicketMatch(tl.name, list);
+          if(updList&&m&&getItemPrice(m)!==tl.price){ setItemPriceForChain(m, state.activeSupermarketId, tl.price); u++; }
+          if(updCat){
+            const targetName = m ? m.name : tl.name;
+            const k=normalize(targetName).replace(/[^a-z0-9]/g,'_').slice(0,40);
+            if(k){
+              const ex=state.catalog[k]||{name:targetName,section:m?m.section:guessSection(targetName),prices:{}};
+              ex.prices=ex.prices||{};
+              ex.prices[chainKey]=tl.price;
+              ex.prices[state.activeSupermarketId]=tl.price;
+              state.catalog[k]=ex;
+              cu++;
+            }
+          }
         });
+        let histUpdated = false;
+        if (updHist && state.history.length > 0) {
+          const last = state.history[0];
+          const realTotal = lastTicketParsed.reduce((acc, tl) => acc + (tl.qty * tl.price), 0);
+          last.total = realTotal;
+          last.isEstimate = false;
+          last.itemCount = lastTicketParsed.length;
+          last.lines = lastTicketParsed.map(tl => {
+            const m = findTicketMatch(tl.name, list);
+            return { name: m ? m.name : tl.name, section: m ? m.section : guessSection(tl.name), qty: tl.qty, price: tl.price };
+          });
+          histUpdated = true;
+        }
         saveState();
         if(updList){ renderTotals(); renderSections(); }
+        if(histUpdated){ renderHistory(); }
         renderTicketComparison(lastTicketParsed,lastTicketOverlaps);
         const parts=[];
         if(updList) parts.push(`${u} precio(s) en lista`);
         if(updCat) parts.push(`${cu} en base de precios`);
-        showToast(parts.join(' y '));
+        if(histUpdated) parts.push('último Historial actualizado');
+        showToast(parts.join(' · '));
       });
     }
 
@@ -1365,12 +1754,28 @@
     function renderSupermarketsManager() {
       const box = document.getElementById('supermarkets-manager-container'); box.innerHTML='';
       state.supermarkets.forEach(sup=>{
-        const row=document.createElement('div'); row.className=`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${sup.id===state.activeSupermarketId?'border-merc-500 bg-merc-50/60 dark:bg-emerald-950/30':'border-slate-200 dark:border-slate-700'}`;
+        const row=document.createElement('div'); row.className=`space-y-1.5 p-2.5 rounded-xl border ${sup.id===state.activeSupermarketId?'border-merc-500 bg-merc-50/60 dark:bg-emerald-950/30':'border-slate-200 dark:border-slate-700'}`;
+        const top=document.createElement('div'); top.className='flex items-center justify-between gap-2';
         const inp=document.createElement('input'); inp.type='text'; inp.value=sup.name; inp.className='flex-1 min-w-0 bg-transparent font-bold text-sm focus:outline-none px-2 py-1';
-        inp.addEventListener('change',()=>{ if(inp.value.trim()){ sup.name=inp.value.trim(); saveState(); renderSelectors(); } });
+        inp.addEventListener('change',()=>{
+          if(inp.value.trim()){
+            sup.name=inp.value.trim();
+            if(!sup.chainManual){ sup.chain=detectChain(sup.name); }
+            saveState(); renderSelectors(); renderSupermarketsManager();
+          }
+        });
         const del=document.createElement('button'); del.type='button'; del.textContent='Eliminar'; del.disabled=state.supermarkets.length<=1; del.className='px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 disabled:opacity-30';
         del.addEventListener('click',()=>{ if(state.supermarkets.length<=1)return; state.supermarkets=state.supermarkets.filter(s=>s.id!==sup.id); if(state.activeSupermarketId===sup.id) state.activeSupermarketId=state.supermarkets[0].id; saveState(); renderAll(); renderSupermarketsManager(); });
-        row.appendChild(inp); row.appendChild(del); box.appendChild(row);
+        top.appendChild(inp); top.appendChild(del);
+
+        const bot=document.createElement('div'); bot.className='flex items-center gap-2 px-2';
+        const lbl=document.createElement('span'); lbl.className='text-[10px] font-bold uppercase text-slate-400 shrink-0'; lbl.textContent='Cadena:';
+        const chInp=document.createElement('input'); chInp.type='text'; chInp.setAttribute('list','chain-suggestions'); chInp.value=sup.chain||detectChain(sup.name);
+        chInp.className='flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold';
+        chInp.addEventListener('change',()=>{ sup.chain=slugChain(chInp.value||sup.name); sup.chainManual=true; chInp.value=sup.chain; saveState(); renderTotals(); renderSections(); });
+        bot.appendChild(lbl); bot.appendChild(chInp);
+
+        row.appendChild(top); row.appendChild(bot); box.appendChild(row);
       });
     }
     function renderAll() { applyScaleAndTheme(); renderSelectors(); renderTotals(); renderStoreLinks(); renderPills(); renderSections(); renderHistory(); updateTimerUI(); }
@@ -1400,8 +1805,10 @@
                 fam: state.familyId || state.cloudUserId || ''
               });
               saveState();
-              if (window.history && window.history.replaceState) {
-                window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+              if (window.history && window.history.replaceState && (location.protocol === 'https:' || location.protocol === 'http:')) {
+                try {
+                  window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+                } catch (_) {}
               }
               setTimeout(() => showToast('¡Todo listo! Tu familia y la IA ya están configuradas'), 400);
               return;
@@ -1431,6 +1838,9 @@
         try { renderAll(); } catch (_) {}
         setTimeout(() => showToast('Aviso de arranque: ' + (err?.message || 'error'), 'error'), 300);
       }
+
+      window.addEventListener('resize', syncOrientationRouteClass);
+      window.addEventListener('orientationchange', syncOrientationRouteClass);
 
       const on = (id,evt,fn) => { const el=document.getElementById(id); if(el) el.addEventListener(evt,fn); };
       const TOUR_STEPS = [
@@ -1477,7 +1887,11 @@
       on('btn-theme','click',()=>{ state.darkMode=!state.darkMode; saveState(); applyScaleAndTheme(); });
       on('supermarket-select','change',e=>{ state.activeSupermarketId=e.target.value; state.activeFilter='ALL'; saveState(); renderAll(); });
       on('list-select','change',e=>{ state.activeListId=e.target.value; state.activeFilter='ALL'; saveState(); renderAll(); });
-      on('btn-timer-toggle','click',toggleTimer); on('btn-timer-finish','click',finishPurchase);
+      on('btn-timer-toggle','click',toggleTimer);
+      on('btn-timer-finish','click',openConfirmFinishModal);
+      on('btn-confirm-finish-yes','click',()=>{ closeModal('modal-confirm-finish'); finishPurchase(); });
+      on('btn-view-sections','click',()=>{ state.viewMode='sections'; saveState(); renderSections(); });
+      on('btn-view-route','click',()=>{ state.viewMode='route'; saveState(); renderSections(); });
       on('btn-fab-add','click',()=>{ renderSelectors(); openModal('modal-add'); setTimeout(()=>document.getElementById('add-name')?.focus(),60); });
       on('search-input','input',e=>{
         searchQuery=e.target.value;
@@ -1511,11 +1925,23 @@
         const sup=getActiveSupermarket(), n=sup.order.length;
         box.innerHTML=sup.order.map((sec,idx)=>`
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${sec.replace(/^\d+\.\s*/,'')}</span>
-            <select data-sec-pos="${idx}" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-extrabold cursor-pointer">
+            <input type="text" data-sec-rename="${idx}" value="${sec.replace(/"/g,'&quot;')}" class="flex-1 min-w-0 bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:underline" />
+            <select data-sec-pos="${idx}" class="shrink-0 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-extrabold cursor-pointer">
               ${Array.from({length:n},(_,p)=>`<option value="${p}" ${p===idx?'selected':''}>${p+1}</option>`).join('')}
             </select>
+            <button type="button" data-sec-del="${idx}" ${n<=1?'disabled':''} title="Eliminar sección" class="w-7 h-7 flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-30 text-xs font-bold">✕</button>
           </div>`).join('');
+        box.querySelectorAll('[data-sec-rename]').forEach(inp=>inp.addEventListener('change',()=>{
+          const idx=+inp.dataset.secRename, newName=inp.value.trim();
+          if(!newName) return;
+          const oldName=sup.order[idx];
+          if(oldName===newName) return;
+          sup.order[idx]=newName;
+          state.lists.forEach(l=>(l.items||[]).forEach(it=>{ if(it.section===oldName) it.section=newName; }));
+          Object.values(state.catalog||{}).forEach(c=>{ if(c?.section===oldName) c.section=newName; });
+          if(state.activeFilter===oldName) state.activeFilter=newName;
+          saveState(); renderSelectors(); renderPills(); renderSections();
+        }));
         box.querySelectorAll('[data-sec-pos]').forEach(sel=>sel.addEventListener('change',()=>{
           const fromIdx=+sel.dataset.secPos, toIdx=+sel.value;
           if(isNaN(fromIdx)||isNaN(toIdx)||fromIdx===toIdx) return;
@@ -1523,8 +1949,39 @@
           sup.order.splice(toIdx,0,moved);
           saveState(); renderOrderSectionsModal(); renderPills(); renderSections();
         }));
+        box.querySelectorAll('[data-sec-del]').forEach(btn=>btn.addEventListener('click',()=>{
+          const idx=+btn.dataset.secDel;
+          const secName=sup.order[idx];
+          const inUse=state.lists.some(l=>(l.items||[]).some(i=>i.section===secName));
+          if(inUse) return showToast('La sección tiene productos; reasígnalos antes de borrarla','error');
+          sup.order.splice(idx,1);
+          if(state.activeFilter===secName) state.activeFilter='ALL';
+          saveState(); renderOrderSectionsModal(); renderSelectors(); renderPills(); renderSections();
+        }));
       }
       on('btn-open-order-sections','click',()=>{ renderOrderSectionsModal(); openModal('modal-order-sections'); });
+      on('form-add-section','submit',e=>{
+        e.preventDefault();
+        const inp=document.getElementById('new-section-name');
+        const name=(inp?.value||'').trim(); if(!name) return;
+        const sup=getActiveSupermarket();
+        if(!sup.order.includes(name)) sup.order.push(name);
+        inp.value='';
+        saveState(); renderOrderSectionsModal(); renderSelectors(); renderPills(); renderSections();
+        showToast(`Sección añadida: ${name}`);
+      });
+      on('btn-reset-route-order','click',()=>{
+        const sup=getActiveSupermarket();
+        sup.routeOrder=[];
+        saveState(); renderSections();
+        showToast(`Ruta reiniciada para ${sup.name}`,'info');
+      });
+      on('btn-restore-default-sections','click',()=>{
+        const sup=getActiveSupermarket();
+        sup.order=[...DEFAULT_SECTIONS];
+        saveState(); renderOrderSectionsModal(); renderSelectors(); renderPills(); renderSections();
+        showToast('Secciones base restauradas','info');
+      });
       on('btn-apply-cold-chain','click',()=>{
         const sup = getActiveSupermarket();
         sup.order.sort((a, b) => {
@@ -1557,7 +2014,9 @@
           secEl.focus();
           return;
         }
-        getActiveList().items.push({id:'p-'+Date.now(),name,section,qty,price,prices:{[state.activeSupermarketId]:price},checked});
+        const newItem={id:'p-'+Date.now(),name,section,qty,price,prices:{['chain:'+getSupChainKey()]:price,[state.activeSupermarketId]:price},checked};
+        getActiveList().items.push(newItem);
+        if(checked) recordRouteOrder(getActiveSupermarket(), newItem);
         document.getElementById('add-name').value='';
         secEl.value='';
         document.getElementById('add-qty').value='1';
@@ -1569,12 +2028,13 @@
         const raw=e.target.value.trim(), secEl=document.getElementById('add-section'), priceEl=document.getElementById('add-price');
         if(!raw||!secEl) return;
         const n=normalize(raw); let foundSec='', foundPrice=null;
+        const chainKey='chain:'+getSupChainKey();
         if(state.catalog){
           const c=Object.values(state.catalog).find(x=>{
             const xn=normalize(x.name);
             return xn===n||(n.length>=4&&xn.startsWith(n));
           });
-          if(c){ foundSec=c.section||''; const p=c.prices?.[state.activeSupermarketId]; if(typeof p==='number'&&p>0) foundPrice=p; }
+          if(c){ foundSec=c.section||''; const p=c.prices?.[chainKey] ?? c.prices?.[state.activeSupermarketId]; if(typeof p==='number'&&p>0) foundPrice=p; }
         }
         if(!foundSec||foundPrice===null){
           for(const l of state.lists){
@@ -1589,7 +2049,7 @@
         secEl.value=foundSec||'';
         if(priceEl&&foundPrice!==null) priceEl.value=foundPrice.toFixed(2).replace('.',',');
       });
-      on('form-edit-item','submit',e=>{ e.preventDefault(); const it=getActiveList().items.find(i=>i.id===document.getElementById('edit-id').value); if(!it)return; it.name=document.getElementById('edit-name').value.trim(); it.section=document.getElementById('edit-section').value; it.qty=Math.max(1,+document.getElementById('edit-qty').value||1); it.price=Math.max(0,parseFloat(document.getElementById('edit-price').value.replace(',','.'))||0); it.prices=it.prices||{}; it.prices[state.activeSupermarketId]=it.price; closeModal('modal-edit'); saveState(); renderTotals(); renderPills(); renderSections(); showToast('Actualizado'); });
+      on('form-edit-item','submit',e=>{ e.preventDefault(); const it=getActiveList().items.find(i=>i.id===document.getElementById('edit-id').value); if(!it)return; it.name=document.getElementById('edit-name').value.trim(); it.section=document.getElementById('edit-section').value; it.qty=Math.max(1,+document.getElementById('edit-qty').value||1); const p=Math.max(0,parseFloat(document.getElementById('edit-price').value.replace(',','.'))||0); setItemPriceForChain(it, state.activeSupermarketId, p); closeModal('modal-edit'); saveState(); renderTotals(); renderPills(); renderSections(); showToast('Actualizado'); });
       on('btn-nav-scan','click',()=>{ renderSelectors(); openModal('modal-add'); setTimeout(()=>document.getElementById('btn-scan-barcode')?.click(),120); });
       on('btn-scan-barcode','click',async()=>{ if(typeof Html5Qrcode==='undefined')return showToast('Escáner no disponible','error'); const box=document.getElementById('scanner-box'); box.classList.remove('hidden'); try{ if(html5QrCode)try{await html5QrCode.stop();}catch(_){} html5QrCode=new Html5Qrcode('qr-reader'); await html5QrCode.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},async d=>{ await html5QrCode.stop(); box.classList.add('hidden'); document.getElementById('add-name').value='EAN '+d; }); }catch(_){ box.classList.add('hidden'); showToast('No se pudo abrir la cámara','error'); } });
       on('btn-stop-scan','click',async()=>{ if(html5QrCode)try{await html5QrCode.stop();}catch(_){} document.getElementById('scanner-box').classList.add('hidden'); });
@@ -1604,7 +2064,23 @@
         const adm=document.getElementById('settings-admin-email'); if(adm) adm.value=state.adminEmail||'listacompraia@gmail.com';
         openModal('modal-share');
       });
+      on('btn-open-changelog','click',()=>openModal('modal-changelog'));
       on('btn-open-config-help','click',()=>openModal('modal-config-help'));
+
+      on('form-link-alias','submit',e=>{
+        e.preventDefault();
+        const target = (document.getElementById('link-alias-target')?.value || '').trim();
+        if(!pendingAliasTicketName || !target) return;
+        const chain = getSupChainKey();
+        state.ticketAliases = state.ticketAliases || {};
+        state.ticketAliases[chain] = state.ticketAliases[chain] || {};
+        state.ticketAliases[chain][normalize(pendingAliasTicketName)] = target;
+        pendingAliasTicketName = '';
+        closeModal('modal-link-alias');
+        saveState();
+        renderTicketComparison(lastTicketParsed, lastTicketOverlaps);
+        showToast(`Alias guardado para ${chain}`);
+      });
 
       function buildMagicLink() {
         const db = (document.getElementById('cloud-db-url')?.value || state.cloudDbUrl || '').trim().replace(/\/+$/, '');
@@ -1620,7 +2096,7 @@
         if (db) params.set('db', db);
         if (key) params.set('key', key);
         if (fam) params.set('fam', fam);
-        const baseUrl = window.location.origin + window.location.pathname;
+        const baseUrl = (location.origin && location.origin !== 'null' ? location.origin : '') + (window.location.pathname || '');
         return { url: `${baseUrl}?${params.toString()}`, fam };
       }
 
@@ -1718,12 +2194,13 @@
         if(!raw||!secEl) return;
         const n=normalize(raw); let foundSec='', foundPrice=null;
         const supId=document.getElementById('price-base-store-select')?.value||state.activeSupermarketId;
+        const chainKey='chain:'+getSupChainKey(supId);
         if(state.catalog){
           const c=Object.values(state.catalog).find(x=>{
             const xn=normalize(x.name);
             return xn===n||(n.length>=4&&xn.startsWith(n));
           });
-          if(c){ foundSec=c.section||''; const p=c.prices?.[supId]; if(typeof p==='number'&&p>0) foundPrice=p; }
+          if(c){ foundSec=c.section||''; const p=c.prices?.[chainKey] ?? c.prices?.[supId]; if(typeof p==='number'&&p>0) foundPrice=p; }
         }
         if(!foundSec||foundPrice===null){
           for(const l of state.lists){
@@ -1749,6 +2226,7 @@
         const secSel = document.getElementById('pb-add-section');
         const priceInp = document.getElementById('pb-add-price');
         const supId = document.getElementById('price-base-store-select')?.value || state.activeSupermarketId;
+        const chainKey = 'chain:' + getSupChainKey(supId);
         const name = (nameInp?.value || '').trim();
         if (!name) return;
         const section = secSel?.value;
@@ -1764,6 +2242,7 @@
         state.catalog[k].name = name;
         state.catalog[k].section = section;
         state.catalog[k].prices = state.catalog[k].prices || {};
+        state.catalog[k].prices[chainKey] = price;
         state.catalog[k].prices[supId] = price;
         if (nameInp) nameInp.value = '';
         if (secSel) secSel.value = '';
@@ -1784,14 +2263,20 @@
       on('form-create-supermarket','submit',e=>{
         e.preventDefault();
         const inp=document.getElementById('new-supermarket-name'); if(!inp||!inp.value.trim()) return;
-        const ns={id:'sup-'+Date.now(),name:inp.value.trim(),order:[...DEFAULT_SECTIONS]};
-        state.supermarkets.push(ns); state.activeSupermarketId=ns.id; inp.value='';
+        const chInp=document.getElementById('new-supermarket-chain');
+        const name=inp.value.trim();
+        const rawChain=(chInp?.value||'').trim();
+        const chainManual=!!rawChain;
+        const chain=chainManual?slugChain(rawChain):detectChain(name);
+        const ns={id:'sup-'+Date.now(),name,chain,chainManual,order:[...DEFAULT_SECTIONS],routeOrder:[]};
+        state.supermarkets.push(ns); state.activeSupermarketId=ns.id; inp.value=''; if(chInp) chInp.value='';
         saveState(); renderAll(); renderSupermarketsManager();
       });
       on('btn-import-text-list','click',()=>{
         const ta=document.getElementById('import-text-area'), raw=(ta?.value||'').trim();
         if(!raw) return showToast('Pega primero el texto de la lista','error');
         const list=getActiveList(); let added=0;
+        const chainKey='chain:'+getSupChainKey();
         raw.split(/\r?\n/).forEach(line=>{
           let clean=line.replace(/[\uFEFF\u200B-\u200D]/g,'').trim().replace(/^[-*•·\d.)\s]+/,'').replace(/\.+$/,'').trim();
           if(!clean||/^lista de compra\s*:?$/i.test(clean)||clean.endsWith(':')) return;
@@ -1800,8 +2285,8 @@
           if(mStart){ qty=Math.max(1,+mStart[1]); clean=mStart[2].trim(); } else if(mEnd){ clean=mEnd[1].trim(); qty=Math.max(1,+mEnd[2]); }
           if(!clean) return;
           const ck=normalize(clean).replace(/[^a-z0-9]/g,'_').slice(0,40), ci=state.catalog?.[ck];
-          const sec=ci?.section||guessSection(clean), kp=ci?.prices?.[state.activeSupermarketId]??0;
-          list.items.push({id:'p-'+Date.now()+'-'+Math.floor(Math.random()*1000),name:clean,section:sec,qty,price:kp,prices:{[state.activeSupermarketId]:kp},checked:false});
+          const sec=ci?.section||guessSection(clean), kp=ci?.prices?.[chainKey]??ci?.prices?.[state.activeSupermarketId]??0;
+          list.items.push({id:'p-'+Date.now()+'-'+Math.floor(Math.random()*1000),name:clean,section:sec,qty,price:kp,prices:{[chainKey]:kp,[state.activeSupermarketId]:kp},checked:false});
           added++;
         });
         if(!added) return showToast('No se encontraron artículos válidos','error');
@@ -1844,11 +2329,11 @@
         window.location.href=`mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
       });
       on('btn-backup-email-close','click',()=>{ document.getElementById('backup-email-prompt')?.classList.add('hidden'); });
-      on('input-import-json','change',async e=>{ const f=e.target.files?.[0]; if(!f)return; try{ const p=JSON.parse(await f.text()); if(!p?.lists||!p?.supermarkets) throw 0; if(p.userEmail&&p.userEmail.startsWith('enc:')) p.userEmail=await decryptEmail(p.userEmail,p.familyId||p.cloudUserId||state.familyId); if(p.geminiApiKey&&p.geminiApiKey.startsWith('enc:')) p.geminiApiKey=await decryptEmail(p.geminiApiKey,p.familyId||p.cloudUserId||state.familyId); state={...state,...p}; saveState(); renderAll(); closeModal('modal-share'); showToast('Copia restaurada'); }catch(_){ showToast('Archivo JSON inválido','error'); }finally{ e.target.value=''; } });
+      on('input-import-json','change',async e=>{ const f=e.target.files?.[0]; if(!f)return; try{ const p=JSON.parse(await f.text()); if(!p?.lists||!p?.supermarkets) throw 0; if(p.userEmail&&p.userEmail.startsWith('enc:')) p.userEmail=await decryptEmail(p.userEmail,p.familyId||p.cloudUserId||state.familyId); if(p.geminiApiKey&&p.geminiApiKey.startsWith('enc:')) p.geminiApiKey=await decryptEmail(p.geminiApiKey,p.familyId||p.cloudUserId||state.familyId); state=normalizeLoadedState({...state,...p}); saveState(); renderAll(); closeModal('modal-share'); showToast('Copia restaurada y migrada a v1.0.1'); }catch(_){ showToast('Archivo JSON inválido','error'); }finally{ e.target.value=''; } });
 
       const getEp=()=>{ const u=(document.getElementById('cloud-db-url')?.value||'').trim().replace(/\/+$/,''); const usr=(document.getElementById('cloud-user-id')?.value||state.familyId||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,''); if(!u||!usr)return null; state.cloudDbUrl=u; state.cloudUserId=usr; state.familyId=usr; saveState(); return { ep:`${u}/families/${usr}.json`, usr }; };
       on('btn-cloud-save','click',async()=>{ const info=getEp(); if(!info)return showToast('Introduce URL e ID Familia','error'); try{ stampCloudDates(); saveState(); const payload=await buildCloudPayload(info.usr); const r=await fetch(info.ep,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); if(!r.ok)return showToast(`Error ${r.status}: Revisa las reglas de la nube`,'error'); showToast('Guardado en la nube (email y API Key cifrados)'); }catch(err){ showToast('Error de red al guardar','error'); } });
-      on('btn-cloud-load','click',async()=>{ const info=getEp(); if(!info)return showToast('Introduce URL e ID Familia','error'); try{ const r=await fetch(info.ep); if(!r.ok)return showToast(`Error ${r.status}: Revisa las reglas de la nube`,'error'); const d=await r.json(); if(!d?.lists)return showToast('Sin datos en la nube','info'); if(d.userEmail&&String(d.userEmail).startsWith('enc:')) d.userEmail=await decryptEmail(d.userEmail,info.usr); if(d.geminiApiKey&&String(d.geminiApiKey).startsWith('enc:')) d.geminiApiKey=await decryptEmail(d.geminiApiKey,info.usr); state={...state,...d}; saveState(); renderAll(); closeModal('modal-share'); showToast('Datos cargados de la nube'); }catch(err){ showToast('Error de red al cargar','error'); } });
+      on('btn-cloud-load','click',async()=>{ const info=getEp(); if(!info)return showToast('Introduce URL e ID Familia','error'); try{ const r=await fetch(info.ep); if(!r.ok)return showToast(`Error ${r.status}: Revisa las reglas de la nube`,'error'); const d=await r.json(); if(!d?.lists)return showToast('Sin datos en la nube','info'); if(d.userEmail&&String(d.userEmail).startsWith('enc:')) d.userEmail=await decryptEmail(d.userEmail,info.usr); if(d.geminiApiKey&&String(d.geminiApiKey).startsWith('enc:')) d.geminiApiKey=await decryptEmail(d.geminiApiKey,info.usr); state=normalizeLoadedState({...state,...d}); saveState(); renderAll(); closeModal('modal-share'); showToast('Datos cargados de la nube'); }catch(err){ showToast('Error de red al cargar','error'); } });
 
       on('btn-hist-prev-month','click',()=>{ histSelectedMonth--; if(histSelectedMonth<0){histSelectedMonth=11;histSelectedYear--;} renderHistory(); });
       on('btn-hist-next-month','click',()=>{ histSelectedMonth++; if(histSelectedMonth>11){histSelectedMonth=0;histSelectedYear++;} renderHistory(); });
@@ -1881,9 +2366,9 @@
       const mtd=document.getElementById('manual-ticket-date'), mtt=document.getElementById('manual-ticket-time');
       if(mtd) mtd.value=new Date().toISOString().slice(0,10);
       if(mtt) mtt.value=new Date().toTimeString().slice(0,5);
-      on('form-manual-ticket','submit',e=>{ e.preventDefault(); const sup=state.supermarkets.find(s=>s.id===document.getElementById('manual-ticket-sup').value)||getActiveSupermarket(); const total=parseFloat(document.getElementById('manual-ticket-total').value.replace(',','.')); const dv=document.getElementById('manual-ticket-date').value, tv=document.getElementById('manual-ticket-time').value||'12:00'; if(isNaN(total)||total<=0||!dv)return showToast('Importe inválido','error'); const [yy,mm,dd]=dv.split('-'); state.history.unshift({id:'t-'+Date.now(),date:`${dd}/${mm}/${yy} ${tv}`,supermarket:sup.name,duration:'Manual',itemCount:0,total,planned:total,lines:[]}); document.getElementById('manual-ticket-total').value=''; saveState(); renderHistory(); showToast(`Ticket guardado (${fmtEur(total)})`); });
+      on('form-manual-ticket','submit',e=>{ e.preventDefault(); const sup=state.supermarkets.find(s=>s.id===document.getElementById('manual-ticket-sup').value)||getActiveSupermarket(); const total=parseFloat(document.getElementById('manual-ticket-total').value.replace(',','.')); const dv=document.getElementById('manual-ticket-date').value, tv=document.getElementById('manual-ticket-time').value||'12:00'; if(isNaN(total)||total<=0||!dv)return showToast('Importe inválido','error'); const [yy,mm,dd]=dv.split('-'); state.history.unshift({id:'t-'+Date.now(),date:`${dd}/${mm}/${yy} ${tv}`,supermarket:sup.name,duration:'Manual',itemCount:0,total,planned:total,isEstimate:false,lines:[]}); document.getElementById('manual-ticket-total').value=''; saveState(); renderHistory(); showToast(`Ticket guardado (${fmtEur(total)})`); });
       on('btn-hd-delete','click',()=>{ if(!selectedHistoryTicketId)return; state.history=state.history.filter(x=>x.id!==selectedHistoryTicketId); selectedHistoryTicketId=null; saveState(); renderHistory(); closeModal('modal-history-detail'); showToast('Ticket eliminado','info'); });
-      on('btn-hd-reuse','click',()=>{ const t=state.history.find(x=>x.id===selectedHistoryTicketId); if(!t)return; const nl={id:'list-'+Date.now(),name:'Copia '+t.date.slice(0,10),items:(t.lines||[]).map((l,idx)=>({id:'r-'+Date.now()+'-'+idx,name:l.name,section:l.section||DEFAULT_SECTIONS[6],qty:l.qty,price:l.price,prices:{[state.activeSupermarketId]:l.price},checked:false}))}; state.lists.push(nl); state.activeListId=nl.id; saveState(); renderAll(); closeModal('modal-history-detail'); document.querySelector('[data-tab="shop"]').click(); showToast('Lista creada'); });
+      on('btn-hd-reuse','click',()=>{ const t=state.history.find(x=>x.id===selectedHistoryTicketId); if(!t)return; const chainKey='chain:'+getSupChainKey(); const nl={id:'list-'+Date.now(),name:'Copia '+t.date.slice(0,10),items:(t.lines||[]).map((l,idx)=>({id:'r-'+Date.now()+'-'+idx,name:l.name,section:l.section||DEFAULT_SECTIONS[6],qty:l.qty,price:l.price,prices:{[chainKey]:l.price,[state.activeSupermarketId]:l.price},checked:false}))}; state.lists.push(nl); state.activeListId=nl.id; saveState(); renderAll(); closeModal('modal-history-detail'); document.querySelector('[data-tab="shop"]').click(); showToast('Lista creada'); });
 
       on('btn-compare-ticket','click',()=>{ const {parsed,overlapsIgnored}=parseTicketTextWithDedup(document.getElementById('ticket-textarea').value); renderTicketComparison(parsed,overlapsIgnored); });
       on('btn-demo-ticket','click',()=>{ const demo='1 LECHE DESN P6 4,86\n2 PIZZA KEBAB 2,90 5,80\n1 PIZZA BBQ M.FINA 2,75\n2 JUDIA PLANA 350G 1,70 3,40\n2 BOLSA PLASTICO 0,15 0,30\n2 BOLSA PLASTICO 0,15 0,30'; document.getElementById('ticket-textarea').value=demo; const {parsed,overlapsIgnored}=parseTicketTextWithDedup(demo); renderTicketComparison(parsed,overlapsIgnored); showToast('Ticket demo cargado'); });
@@ -2009,11 +2494,7 @@
       on('ticket-photo-input', 'change', handleTicketFiles);
       on('ticket-camera-input', 'change', handleTicketFiles);
 
-      try {
-        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      } catch (_) {}
+      // Service Worker registration (./sw.js) is intentionally disabled in the sandboxed preview iframe.
     });
   </script>
 </body>
